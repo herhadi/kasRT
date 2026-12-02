@@ -843,11 +843,12 @@ export default function JimpitanPage() {
 
     // Input only allowed between 21:00 - 06:00
     const hour = new Date().getHours();
-    const isOperationalHour = hour >= 21 || hour < 6;
+    const minute = now.getMinutes();
+    const isOperationalHour = hour >= 21 || hour < 8 || (hour === 8 && minute === 0);
 
     if (!isRoot && !isOperationalHour) {
       pushToast(
-        "JAM OPERASIONAL TUTUP: input hanya jam 21.00 - 06.00",
+        "JAM OPERASIONAL TUTUP: input hanya jam 21.00 - 08.00",
         "warning",
       );
       return;
@@ -1236,7 +1237,7 @@ export default function JimpitanPage() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-sm leading-tight">
+                        <p className="font-bold text-base leading-tight">
                           {row.nama}
                         </p>
                         {row.target_type === "DONATUR" ? (
