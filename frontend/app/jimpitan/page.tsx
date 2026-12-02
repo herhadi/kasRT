@@ -841,8 +841,9 @@ export default function JimpitanPage() {
     );
     const isRoot = roles.includes("root");
 
-    // Input only allowed between 21:00 - 06:00
-    const hour = new Date().getHours();
+    // Input allowed until exactly 08:00 WIB.
+    const now = new Date();
+    const hour = now.getHours();
     const minute = now.getMinutes();
     const isOperationalHour = hour >= 21 || hour < 8 || (hour === 8 && minute === 0);
 
