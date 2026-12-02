@@ -122,7 +122,7 @@ function buildTelegramJimpitanReminderText({ recipient, petugas, targetLabel, te
     '⏰ <b>PENGINGAT RONDA &amp; JIMPITAN</b>\n\n' +
     '📅 Hari/Tanggal: ' + escapeTelegramHtml(targetLabel) + '\n\n' +
     colleaguesLine +
-    '🕘 <b>Waktu Input Jimpitan:</b>\n21.00–06.00 WIB\n\n' +
+    '🕘 <b>Waktu Input Jimpitan:</b>\n21.00–08.00 WIB\n\n' +
     '📱 <b>Buka Halaman Jimpitan:</b>\nhttps://kas02.vercel.app/jimpitan\n\n' +
     '🤝 Terima kasih atas kebersamaan dan partisipasinya. Semoga lingkungan kita selalu aman dan guyub rukun. 🙏' +
     testingSuffix;
@@ -248,7 +248,8 @@ function canInputByTime(userRoles = [], now = new Date()) {
   if (isRoot) return true;
 
   const hour = getJakartaTimeParts(now).hour;
-  return hour >= 21 || hour < 6;
+  const minute = getJakartaTimeParts(now).minute;
+  return hour >= 21 || hour < 8 || (hour === 8 && minute === 0);
 }
 
 function calculateNominalSaran(saldo, hariKe) {
@@ -305,7 +306,7 @@ export async function inputJimpitan(req, res) {
     if (debug) console.log('[JIMPITAN][INPUT] reject: outside operational time');
     return res.status(403).json({
       success: false,
-      message: 'JAM OPERASIONAL TUTUP: input hanya jam 21.00 - 06.00'
+      message: 'JAM OPERASIONAL TUTUP: input hanya jam 21.00 - 08.00'
     });
   }
 
