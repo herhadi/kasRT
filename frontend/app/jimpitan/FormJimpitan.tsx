@@ -35,10 +35,10 @@ export default function FormJimpitan({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
-      <div className="glass-card w-full max-w-lg rounded-3xl p-6">
+      <div className="glass-card w-full max-w-lg rounded-3xl p-6 text-base">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">Input Jimpitan</p>
-        <h3 className="mt-2 font-[var(--font-space-grotesk)] text-2xl font-bold">{selected.nama}</h3>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">Saran: {formatRupiah(selected.nominalSaran)}</p>
+        <h3 className="mt-2 font-[var(--font-space-grotesk)] text-3xl font-extrabold">{selected.nama}</h3>
+        <p className="mt-1 text-base font-semibold text-[var(--text-muted)]">Saran: {formatRupiah(selected.nominalSaran)}</p>
 
         <div className="quick-choice-grid-2 mt-5">
           {[500, 1000, 2000, 0].map((value) => (
@@ -58,7 +58,7 @@ export default function FormJimpitan({
           <div className="mt-4 space-y-2">
             <button
               type="button"
-              className="text-xs font-semibold text-[var(--accent)]"
+              className="text-sm font-bold text-[var(--accent)]"
               onClick={() => setManualOpen((v) => !v)}
             >
               {manualOpen ? '▾ Sembunyikan Nominal Lainnya' : '▸ Nominal Lainnya'}
