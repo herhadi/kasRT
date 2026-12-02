@@ -243,6 +243,7 @@ export default function JimpitanAdminPage() {
   const [monthlyCloseTime, setMonthlyCloseTime] = useState("08:00");
   const [monthlyCloseLoading, setMonthlyCloseLoading] = useState(false);
   const [monthlyCloseSaving, setMonthlyCloseSaving] = useState(false);
+  const [groupNotificationSending, setGroupNotificationSending] = useState(false);
   const [v2EntriesLoading, setV2EntriesLoading] = useState(false);
   const [v2Entries, setV2Entries] = useState<JimpitanV2Entry[]>([]);
   const [ledgerYear, setLedgerYear] = useState(() => new Date().getFullYear());
@@ -451,6 +452,24 @@ export default function JimpitanAdminPage() {
       );
     } finally {
       setMonthlyCloseSaving(false);
+    }
+  }
+
+  async function handleSendGroupNotification() {
+    setGroupNotificationSending(true);
+    try {
+      const result = await apiFetch<{ success: boolean; message?: string }>(
+        "/jimpitan/group-notification/send-manual",
+        { method: "POST" },
+      );
+      pushToast(result.message || "Notifikasi grup berhasil dikirim.", "success");
+    } catch (error) {
+      pushToast(
+        error instanceof Error ? error.message : "Gagal mengirim notifikasi grup.",
+        "error",
+      );
+    } finally {
+      setGroupNotificationSending(false);
     }
   }
 
@@ -1255,6 +1274,20 @@ export default function JimpitanAdminPage() {
             ) : null}
           </div>
         </div>
+
+        {mainMode && isAdminJimpitan ? (
+          <Card
+            title="Notifikasi Grup WhatsApp"
+            subtitle="Kirim rekap Jimpitan ke grup secara manual. Setiap kali tombol ditekan, pesan baru akan dikirim."
+          >
+            <Button
+              onClick={handleSendGroupNotification}
+              disabled={groupNotificationSending}
+            >
+              {groupNotificationSending ? "Mengirim..." : "Kirim Notifikasi Grup"}
+            </Button>
+          </Card>
+        ) : null}
 
         {mainMode && isAdminJimpitan ? (
           <Card

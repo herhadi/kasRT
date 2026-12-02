@@ -58,6 +58,8 @@ import {
   sendWaJimpitanReminder
 } from '../services/waLabReminderService.js';
 import { wakeJimpitanGroupOutbox } from '../services/jimpitanGroupOutboxWorker.js';
+import { formatMonthlyJimpitanShare } from '../services/jimpitanShareFormatter.js';
+import { sendWaJimpitanGroupMessage } from '../services/waLabReminderService.js';
 
 const TARGET_BULANAN = 15000;
 const BIAYA_HARIAN = 500;
@@ -268,6 +270,30 @@ function calculateNominalSaran(saldo, hariKe) {
   }
 
   return Math.max(nominalSaran, 0);
+}
+
+export async function sendJimpitanGroupNotificationManually(_req, res) {
+  try {
+    const operationalDate = getOperationalDate();
+    const monthKey = operationalDate.toISOString().slice(0, 7);
+    const recap = await getJimpitanDailyRecapByMonth(monthKey);
+    const message = formatMonthlyJimpitanShare({ month: monthKey, days: recap.days });
+    const result = await sendWaJimpitanGroupMessage({ text: message });
+
+    if (result?.success !== true) {
+      return res.status(502).json({
+        success: false,
+        message: result?.error || result?.reason || 'Notifikasi grup gagal dikirim.'
+      });
+    }
+
+    return res.json({ success: true, message: 'Notifikasi grup Jimpitan berhasil dikirim.' });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : 'Gagal mengirim notifikasi grup Jimpitan.'
+    });
+  }
 }
 
 export async function healthCheck(_req, res) {
