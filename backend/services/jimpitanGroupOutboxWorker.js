@@ -17,6 +17,8 @@ let running = false;
 let started = false;
 let wakeTimer = null;
 let monthlyCloseTimer = null;
+let monthlyCloseScheduleKey = null;
+let monthlyCloseRefreshTimer = null;
 let monthlyCloseRunning = false;
 let lastMonthlyCloseCheckMinute = null;
 
@@ -99,9 +101,17 @@ async function scheduleNextMonthlyClose() {
   }
 
   const delay = Math.max(1000, target.getTime() - now.getTime());
+  const scheduleKey = `${settings?.enabled !== false ? 'enabled' : 'disabled'}:${configuredTime}:${target.getTime()}`;
+  // Settings can be saved more than once by a client retry or a repeated click.
+  // Keep the existing long-lived timer when its effective target is unchanged;
+  // otherwise every save would create another database wake-up cycle.
+  if (monthlyCloseTimer && monthlyCloseScheduleKey === scheduleKey) return;
+
   if (monthlyCloseTimer) clearTimeout(monthlyCloseTimer);
+  monthlyCloseScheduleKey = scheduleKey;
   monthlyCloseTimer = setTimeout(async () => {
     monthlyCloseTimer = null;
+    monthlyCloseScheduleKey = null;
     try {
       await queueMonthlyCloseIfDue();
       scheduleOutboxWake();
@@ -254,5 +264,12 @@ export function wakeJimpitanGroupOutbox() {
 }
 
 export function refreshJimpitanMonthlyCloseSchedule() {
-  void scheduleNextMonthlyClose();
+  // Coalesce repeated settings-save requests into one reschedule. This is a
+  // guard against browser retries and prevents unnecessary Neon queries.
+  if (monthlyCloseRefreshTimer) return;
+  monthlyCloseRefreshTimer = setTimeout(() => {
+    monthlyCloseRefreshTimer = null;
+    void scheduleNextMonthlyClose();
+  }, 250);
+  monthlyCloseRefreshTimer.unref?.();
 }
