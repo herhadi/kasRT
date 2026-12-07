@@ -1,6 +1,6 @@
 import { enqueueJimpitanMonthlyCloseNotification, getJimpitanMonthlyCloseJob, requeueFailedJimpitanMonthlyCloseNotification } from '../models/jimpitanGroupOutboxModel.js';
 import { getAppSetting, upsertAppSetting } from '../models/appSettingModel.js';
-import { refreshJimpitanMonthlyCloseSchedule, wakeJimpitanGroupOutbox } from '../services/jimpitanGroupOutboxWorker.js';
+import { wakeJimpitanGroupOutbox } from '../services/jimpitanGroupOutboxWorker.js';
 
 const SETTING_KEY = 'jimpitan_monthly_close';
 const DEFAULTS = { enabled: true, send_time: '08:00' };
@@ -50,7 +50,6 @@ export async function saveJimpitanMonthlyCloseSettings(req, res) {
   });
   lastSavedSettingsKey = settingsKey;
   lastSavedSettingsAt = Date.now();
-  refreshJimpitanMonthlyCloseSchedule();
   return res.json({ success: true, data: { enabled, send_time: sendTime } });
 }
 

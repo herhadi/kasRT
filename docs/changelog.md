@@ -3,7 +3,7 @@
 ## 2026-12-07
 
 ### Diperbaiki
-- Scheduler rekap bulanan Jimpitan dibuat idempoten dan melakukan debounce pada permintaan reschedule. Penyimpanan pengaturan atau retry browser yang berulang tidak lagi membuat timer, menulis ulang setting, atau menjalankan query Neon berulang untuk target pengiriman yang sama; pembacaan pengaturan yang berjalan bersamaan juga diserialkan.
+- Scheduler rekap bulanan Jimpitan tidak lagi di-reschedule dari endpoint pengaturan. Worker hanya membuat satu timer saat mulai dan setelah timer selesai, sehingga retry browser atau request pengaturan berulang tidak membuat loop query Neon. Perubahan jam/status berlaku setelah backend restart/redeploy berikutnya.
 
 ## 2026-11-22
 

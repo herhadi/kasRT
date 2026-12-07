@@ -18,8 +18,6 @@ let started = false;
 let wakeTimer = null;
 let monthlyCloseTimer = null;
 let monthlyCloseScheduleKey = null;
-let monthlyCloseRefreshTimer = null;
-let monthlyCloseSchedulePromise = null;
 let monthlyCloseRunning = false;
 let lastMonthlyCloseCheckMinute = null;
 
@@ -126,16 +124,7 @@ async function scheduleNextMonthlyCloseInternal() {
   console.info(`[WA JIMPITAN GROUP] monthly-close scheduled for ${target.toISOString()} (setting ${configuredTime} WIB)`);
 }
 
-function scheduleNextMonthlyClose() {
-  // Several settings requests may arrive before the first database read
-  // completes. Serialize that read so concurrent callers cannot all replace
-  // the same long-lived timer.
-  if (monthlyCloseSchedulePromise) return monthlyCloseSchedulePromise;
-  monthlyCloseSchedulePromise = scheduleNextMonthlyCloseInternal().finally(() => {
-    monthlyCloseSchedulePromise = null;
-  });
-  return monthlyCloseSchedulePromise;
-}
+const scheduleNextMonthlyClose = scheduleNextMonthlyCloseInternal;
 
 async function processOne() {
   const job = await claimJimpitanGroupNotification();
@@ -273,15 +262,4 @@ export async function startJimpitanGroupOutboxWorker() {
 
 export function wakeJimpitanGroupOutbox() {
   scheduleOutboxWake(0, true);
-}
-
-export function refreshJimpitanMonthlyCloseSchedule() {
-  // Coalesce repeated settings-save requests into one reschedule. This is a
-  // guard against browser retries and prevents unnecessary Neon queries.
-  if (monthlyCloseRefreshTimer) return;
-  monthlyCloseRefreshTimer = setTimeout(() => {
-    monthlyCloseRefreshTimer = null;
-    void scheduleNextMonthlyClose();
-  }, 250);
-  monthlyCloseRefreshTimer.unref?.();
 }
