@@ -3,7 +3,7 @@
 ## 2026-12-07
 
 ### Diperbaiki
-- Scheduler rekap bulanan Jimpitan dibuat idempoten dan melakukan debounce pada permintaan reschedule. Penyimpanan pengaturan atau retry browser yang berulang tidak lagi membuat timer serta query Neon berulang untuk target pengiriman yang sama; pembacaan pengaturan yang berjalan bersamaan juga diserialkan.
+- Scheduler rekap bulanan Jimpitan dibuat idempoten dan melakukan debounce pada permintaan reschedule. Penyimpanan pengaturan atau retry browser yang berulang tidak lagi membuat timer, menulis ulang setting, atau menjalankan query Neon berulang untuk target pengiriman yang sama; pembacaan pengaturan yang berjalan bersamaan juga diserialkan.
 
 ## 2026-11-22
 

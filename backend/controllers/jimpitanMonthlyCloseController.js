@@ -4,6 +4,8 @@ import { refreshJimpitanMonthlyCloseSchedule, wakeJimpitanGroupOutbox } from '..
 
 const SETTING_KEY = 'jimpitan_monthly_close';
 const DEFAULTS = { enabled: true, send_time: '08:00' };
+let lastSavedSettingsKey = null;
+let lastSavedSettingsAt = 0;
 
 function normalizeSettings(value) {
   return {
@@ -28,11 +30,26 @@ export async function saveJimpitanMonthlyCloseSettings(req, res) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(sendTime)) {
     return res.status(400).json({ success: false, message: 'Jam pengiriman harus berformat HH:mm.' });
   }
+  const settingsKey = `${enabled ? 'enabled' : 'disabled'}:${sendTime}`;
+  // A repeated browser retry must not write the same setting or wake the
+  // monthly scheduler again. The short in-process guard also avoids a burst
+  // of identical writes before the database round-trip completes.
+  if (lastSavedSettingsKey === settingsKey && Date.now() - lastSavedSettingsAt < 5000) {
+    return res.json({ success: true, data: { enabled, send_time: sendTime } });
+  }
+  const current = normalizeSettings(await getAppSetting(SETTING_KEY, DEFAULTS));
+  if (current.enabled === enabled && current.send_time === sendTime) {
+    lastSavedSettingsKey = settingsKey;
+    lastSavedSettingsAt = Date.now();
+    return res.json({ success: true, data: { enabled, send_time: sendTime } });
+  }
   await upsertAppSetting({
     keyName: SETTING_KEY,
     value: { enabled, send_time: sendTime },
     updatedBy: req.user?.user_id || null
   });
+  lastSavedSettingsKey = settingsKey;
+  lastSavedSettingsAt = Date.now();
   refreshJimpitanMonthlyCloseSchedule();
   return res.json({ success: true, data: { enabled, send_time: sendTime } });
 }
