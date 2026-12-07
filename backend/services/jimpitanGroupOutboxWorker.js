@@ -19,6 +19,7 @@ let wakeTimer = null;
 let monthlyCloseTimer = null;
 let monthlyCloseScheduleKey = null;
 let monthlyCloseRefreshTimer = null;
+let monthlyCloseSchedulePromise = null;
 let monthlyCloseRunning = false;
 let lastMonthlyCloseCheckMinute = null;
 
@@ -78,7 +79,7 @@ function targetDateAtJakartaTime(year, month, day, time) {
   return new Date(Date.UTC(year, month - 1, day, hour - 7, minute, 0, 0));
 }
 
-async function scheduleNextMonthlyClose() {
+async function scheduleNextMonthlyCloseInternal() {
   const settings = await getAppSetting('jimpitan_monthly_close', { enabled: true, send_time: '08:00' });
   const configuredTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings?.send_time || ''))
     ? String(settings.send_time) : '08:00';
@@ -123,6 +124,17 @@ async function scheduleNextMonthlyClose() {
   }, delay);
   monthlyCloseTimer.unref?.();
   console.info(`[WA JIMPITAN GROUP] monthly-close scheduled for ${target.toISOString()} (setting ${configuredTime} WIB)`);
+}
+
+function scheduleNextMonthlyClose() {
+  // Several settings requests may arrive before the first database read
+  // completes. Serialize that read so concurrent callers cannot all replace
+  // the same long-lived timer.
+  if (monthlyCloseSchedulePromise) return monthlyCloseSchedulePromise;
+  monthlyCloseSchedulePromise = scheduleNextMonthlyCloseInternal().finally(() => {
+    monthlyCloseSchedulePromise = null;
+  });
+  return monthlyCloseSchedulePromise;
 }
 
 async function processOne() {
