@@ -4,6 +4,7 @@
 
 ### Diperbaiki
 - Scheduler rekap bulanan Jimpitan tidak lagi di-reschedule dari endpoint pengaturan. Worker hanya membuat satu timer saat mulai dan setelah timer selesai, sehingga retry browser atau request pengaturan berulang tidak membuat loop query Neon. Perubahan jam/status berlaku setelah backend restart/redeploy berikutnya.
+- Timer monthly-close memakai batas aman `setTimeout` Node.js. Target lebih dari 24,8 hari tidak lagi overflow menjadi timer sekitar 1 ms yang menyebabkan loop query Neon.
 
 ## 2026-11-22
 

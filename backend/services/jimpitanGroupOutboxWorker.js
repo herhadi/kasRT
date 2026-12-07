@@ -13,6 +13,9 @@ import { getAppSetting } from '../models/appSettingModel.js';
 import { editWaJimpitanGroupMessage, getWaJimpitanReminderSettings, sendWaJimpitanGroupMessage } from './waLabReminderService.js';
 
 const MAX_ATTEMPTS = 12;
+// Node.js clamps setTimeout values above a signed 32-bit millisecond integer.
+// A monthly target can be more than 24.8 days away, so wait in safe chunks.
+const MAX_TIMEOUT_MS = 2_147_000_000;
 let running = false;
 let started = false;
 let wakeTimer = null;
@@ -99,7 +102,7 @@ async function scheduleNextMonthlyCloseInternal() {
     target = targetDateAtJakartaTime(nextYear, nextMonth, 1, configuredTime);
   }
 
-  const delay = Math.max(1000, target.getTime() - now.getTime());
+  const delay = Math.max(1000, Math.min(MAX_TIMEOUT_MS, target.getTime() - now.getTime()));
   const scheduleKey = `${settings?.enabled !== false ? 'enabled' : 'disabled'}:${configuredTime}:${target.getTime()}`;
   // Settings can be saved more than once by a client retry or a repeated click.
   // Keep the existing long-lived timer when its effective target is unchanged;
