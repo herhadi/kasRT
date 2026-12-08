@@ -10,6 +10,8 @@
 - Script deploy VPS kini menyalakan dan menunggu `kasrt-redis` healthy sebelum deploy backend.
 - Dashboard admin kini memakai cache Redis 120 detik agar aggregate Bendahara dan modul lain tidak menghitung ulang pada setiap pembukaan halaman.
 - Sinkronisasi anggota Internet dan Lingkungan dibatasi sekali per 5 menit per proses agar halaman daftar tidak menjalankan query sinkronisasi berulang.
+- Dashboard warga dan admin kini memakai single-flight cache agar pembukaan halaman bersamaan tidak memicu query Neon duplikat saat cache kosong.
+- Guard schema diperluas ke modul Koperasi, Asset, Security, Auth, dan App Settings agar DDL request-time tidak berulang setelah backend aktif.
 
 ## 2026-11-22
 

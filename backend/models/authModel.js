@@ -1,8 +1,20 @@
 import { pool } from '../db.js';
 import { ELIGIBLE_USERS_CLAUSE } from './eligibleUsersSql.js';
+let authUserColumnsReady = false;
+let authUserColumnsEnsuring = null;
+
+async function ensureAuthUserColumnsInternal() {
+  await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`);
+}
 
 export async function ensureAuthUserColumns() {
-  await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`);
+  if (authUserColumnsReady) return;
+  if (!authUserColumnsEnsuring) {
+    authUserColumnsEnsuring = ensureAuthUserColumnsInternal()
+      .then(() => { authUserColumnsReady = true; })
+      .finally(() => { authUserColumnsEnsuring = null; });
+  }
+  await authUserColumnsEnsuring;
 }
 
 export async function findUserForLogin(noHp) {

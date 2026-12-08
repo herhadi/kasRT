@@ -2,8 +2,10 @@ import { randomUUID } from 'crypto';
 import { pool } from '../db.js';
 
 export const KOP_MAX_INTEREST_MONTHLY = 2.5;
+let koperasiTablesReady = false;
+let koperasiTablesEnsuring = null;
 
-export async function ensureKoperasiTables() {
+async function ensureKoperasiTablesInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS kop_settings (
       id UUID PRIMARY KEY,
@@ -117,6 +119,16 @@ export async function ensureKoperasiTables() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+}
+
+export async function ensureKoperasiTables() {
+  if (koperasiTablesReady) return;
+  if (!koperasiTablesEnsuring) {
+    koperasiTablesEnsuring = ensureKoperasiTablesInternal()
+      .then(() => { koperasiTablesReady = true; })
+      .finally(() => { koperasiTablesEnsuring = null; });
+  }
+  await koperasiTablesEnsuring;
 }
 
 export function buildInstallmentPlan({ principal, tenorMonths, interestModel, interestRateMonthly, firstDueMonth }) {

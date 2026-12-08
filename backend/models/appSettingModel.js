@@ -1,7 +1,9 @@
 import { randomUUID } from 'crypto';
 import { pool } from '../db.js';
+let appSettingsReady = false;
+let appSettingsEnsuring = null;
 
-export async function ensureAppSettingsTable() {
+async function ensureAppSettingsTableInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS app_settings (
       id UUID PRIMARY KEY,
@@ -11,6 +13,16 @@ export async function ensureAppSettingsTable() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+}
+
+export async function ensureAppSettingsTable() {
+  if (appSettingsReady) return;
+  if (!appSettingsEnsuring) {
+    appSettingsEnsuring = ensureAppSettingsTableInternal()
+      .then(() => { appSettingsReady = true; })
+      .finally(() => { appSettingsEnsuring = null; });
+  }
+  await appSettingsEnsuring;
 }
 
 export async function getAppSetting(keyName, fallback = null) {

@@ -8,11 +8,13 @@ Cache dapat diinvalidasi setelah perubahan data warga atau transaksi agar data b
 
 Dashboard admin memakai cache Redis TTL 120 detik dengan key per modul. Cache ini dipakai untuk aggregate yang relatif mahal seperti ringkasan Bendahara, tren iuran, dan statistik modul. Data dapat tertinggal maksimal selama TTL tersebut.
 
+Dashboard warga dan admin memakai single-flight per cache key. Jika beberapa request datang bersamaan saat key belum tersedia, hanya request pertama yang menjalankan query PostgreSQL; request lain menunggu hasil yang sama.
+
 Sinkronisasi anggota Internet dan Lingkungan dari eligible users dibatasi sekali per 5 menit per proses. Ini tetap menangkap warga baru tanpa menjalankan `INSERT ... ON CONFLICT` pada setiap request halaman.
 
 ## Pemeriksaan Schema
 
-Pemeriksaan tabel/kolom Jimpitan menggunakan guard in-process. DDL seperti `CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... IF NOT EXISTS`, dan pembaruan migrasi ringan dijalankan sekali setelah proses backend mulai, bukan pada setiap cache miss atau request dashboard.
+Pemeriksaan tabel/kolom modul utama menggunakan guard in-process. DDL seperti `CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... IF NOT EXISTS`, dan pembaruan migrasi ringan dijalankan sekali setelah proses backend mulai, bukan pada setiap cache miss atau request dashboard. Guard mencakup Jimpitan, Internet, Lingkungan, Tabungan, Special Bill, Bendahara, Koperasi, Asset, Security, Auth, dan App Settings.
 
 ## Redis VPS
 

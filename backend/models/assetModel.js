@@ -2,8 +2,10 @@ import { randomUUID } from 'crypto';
 import { pool } from '../db.js';
 
 export const KAS_SEWA_ASET = 'Kas Sewa Aset';
+let assetTablesReady = false;
+let assetTablesEnsuring = null;
 
-export async function ensureAssetTables() {
+async function ensureAssetTablesInternal() {
   await pool.query(
     `INSERT INTO wallets (name)
      SELECT $1::text
@@ -62,6 +64,16 @@ export async function ensureAssetTables() {
     WHERE transaction_id IS NOT NULL
       AND status <> 'PAID'
   `);
+}
+
+export async function ensureAssetTables() {
+  if (assetTablesReady) return;
+  if (!assetTablesEnsuring) {
+    assetTablesEnsuring = ensureAssetTablesInternal()
+      .then(() => { assetTablesReady = true; })
+      .finally(() => { assetTablesEnsuring = null; });
+  }
+  await assetTablesEnsuring;
 }
 
 export async function listAssets() {

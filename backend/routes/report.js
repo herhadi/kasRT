@@ -17,13 +17,28 @@ import {
   laporanBulanan
 } from '../controllers/reportController.js';
 import { asyncHandler } from '../middleware/auth.js';
-import { adminDashboardCache } from '../middleware/dashboardCache.js';
+import { adminDashboardCache, dashboardCache } from '../middleware/dashboardCache.js';
 
 const router = express.Router();
 
-router.get('/dashboard', auth, asyncHandler(dashboardWarga));
-router.get('/dashboard-internet', auth, asyncHandler(dashboardWargaInternet));
-router.get('/dashboard-finance', auth, asyncHandler(dashboardWargaFinance));
+router.get(
+  '/dashboard',
+  auth,
+  dashboardCache((req) => `dashboard:warga:base:${String(req.user.user_id)}:${req.query.month || 'current'}`, 300),
+  asyncHandler(dashboardWarga)
+);
+router.get(
+  '/dashboard-internet',
+  auth,
+  dashboardCache((req) => `dashboard:warga:internet:${String(req.user.user_id)}:${req.query.month || 'current'}`, 300),
+  asyncHandler(dashboardWargaInternet)
+);
+router.get(
+  '/dashboard-finance',
+  auth,
+  dashboardCache((req) => `dashboard:warga:finance:${String(req.user.user_id)}`, 300),
+  asyncHandler(dashboardWargaFinance)
+);
 
 router.get(
   '/laporan-bulanan',

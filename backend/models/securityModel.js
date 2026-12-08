@@ -1,7 +1,9 @@
 import { randomUUID } from 'crypto';
 import { pool } from '../db.js';
+let securityTablesReady = false;
+let securityTablesEnsuring = null;
 
-export async function ensureSecurityTables() {
+async function ensureSecurityTablesInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS sec_reports (
       id UUID PRIMARY KEY,
@@ -16,6 +18,16 @@ export async function ensureSecurityTables() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+}
+
+export async function ensureSecurityTables() {
+  if (securityTablesReady) return;
+  if (!securityTablesEnsuring) {
+    securityTablesEnsuring = ensureSecurityTablesInternal()
+      .then(() => { securityTablesReady = true; })
+      .finally(() => { securityTablesEnsuring = null; });
+  }
+  await securityTablesEnsuring;
 }
 
 export async function createSecurityReport({ reportDate, reportTime, category, location, summary, createdBy }) {
