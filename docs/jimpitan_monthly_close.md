@@ -3,7 +3,7 @@
 ## Perilaku
 
 - Pengaturan tersedia di `/operasional/jimpitan/setting` pada kartu **Pengiriman Rekap Bulanan WhatsApp**.
-- Pengiriman aktif secara default dengan jadwal `08:00 WIB`, setelah shift malam berakhir pukul 06.00.
+- Pengiriman aktif secara default dengan jadwal `08:00 WIB`, setelah shift malam berakhir pukul 08.00.
 - Pada awal bulan, worker membuat satu pekerjaan penutupan untuk bulan sebelumnya. Contoh: 1 November pukul 08.00 mengirim atau memperbarui rekap Oktober.
 - Worker membaca ulang rekap dari transaksi yang tersimpan ketika pekerjaan diproses. Transaksi bulan sebelumnya tetap masuk meskipun dicatat sebelum atau sesudah pergantian periode, selama tanggal operasionalnya berada pada bulan tersebut.
 - Pekerjaan penutupan unik per bulan untuk mencegah jadwal berulang membuat kiriman ganda. Worker mencoba mengejar jadwal yang terlewat dalam tiga hari kalender pertama.

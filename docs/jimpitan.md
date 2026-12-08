@@ -89,7 +89,7 @@ Endpoint reminder:
 - `POST /jimpitan/send-shift-reminder` untuk pemanggilan scheduler.
 - `POST /jimpitan/send-shift-reminder/manual` untuk pemicu manual root.
 
-Reminder menggunakan zona waktu operasional Asia/Jakarta. Tanggal operasional memiliki aturan tersendiri: sebelum pukul 12.00 WIB, sistem masih menganggap periode operasional hari sebelumnya. Pesan mengingatkan jadwal ronda/jimpitan dan rentang input 21.00–06.00 WIB.
+Reminder menggunakan zona waktu operasional Asia/Jakarta. Tanggal operasional memiliki aturan tersendiri: sebelum pukul 12.00 WIB, sistem masih menganggap periode operasional hari sebelumnya. Pesan mengingatkan jadwal ronda/jimpitan dan rentang input 21.00–08.00 WIB.
 
 Telegram dan WhatsApp adalah kanal terpisah. Pengaturan WA reminder/grup dikelola dari Management, sedangkan gateway WA berjalan sebagai service terpisah. Status timeout yang belum terkonfirmasi tidak sama dengan gagal pasti dan tidak boleh otomatis di-retry jika ada risiko pesan ganda.
 

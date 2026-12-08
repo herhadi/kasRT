@@ -1726,7 +1726,7 @@ export default function JimpitanAdminPage() {
               </Button>
             </div>
             <p className="mt-3 rounded-xl bg-[var(--surface-strong)] p-3 text-xs leading-5 text-[var(--text-muted)]">
-              Contoh: rekap Oktober dikirim tanggal 1 November pukul {monthlyCloseTime || "08:00"} WIB, setelah shift malam selesai pukul 06.00. Sistem mengambil transaksi Oktober yang tersimpan dan hanya membuat satu pekerjaan penutupan untuk setiap bulan.
+              Contoh: rekap Oktober dikirim tanggal 1 November pukul {monthlyCloseTime || "08:00"} WIB, setelah shift malam selesai pukul 08.00. Sistem mengambil transaksi Oktober yang tersimpan dan hanya membuat satu pekerjaan penutupan untuk setiap bulan.
             </p>
             <div className="mt-4 border-t border-[var(--line)] pt-4">
               <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Pengiriman manual</p>

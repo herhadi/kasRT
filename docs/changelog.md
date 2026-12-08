@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08
+
+### Diperbaiki
+- Batas input Jimpitan diseragamkan sampai pukul **08.00 WIB** pada validasi backend, label halaman, template Telegram/WhatsApp, dan dokumentasi.
+
 ## 2026-12-07
 
 ### Diperbaiki

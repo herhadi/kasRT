@@ -145,7 +145,7 @@ function buildWaJimpitanReminderText({ recipient, targetLabel, testMode, greetin
     `⏰ *PENGINGAT RONDA & JIMPITAN*\n\n` +
     `📅 Hari/Tanggal: ${targetLabel}\n\n` +
     colleaguesLine +
-    `🕘 *Waktu Input Jimpitan:*\n21.00–06.00 WIB\n\n` +
+    `🕘 *Waktu Input Jimpitan:*\n21.00–08.00 WIB\n\n` +
     `📱 *Buka Halaman Jimpitan:*\nhttps://kas02.vercel.app/jimpitan\n\n` +
     `🤝 Terima kasih atas kebersamaan dan partisipasinya. Semoga lingkungan kita selalu aman dan guyub rukun. 🙏` +
     `${testMode ? '\n\n*AKHIR TESTING - abaikan jika bukan jadwal operasional.*' : ''}`
@@ -403,7 +403,7 @@ export async function inputJimpitanV2Detail(req, res) {
   if (!canInputByTime(roles)) {
     return res.status(403).json({
       success: false,
-      message: 'JAM OPERASIONAL TUTUP: input hanya jam 21.00 - 06.00'
+      message: 'JAM OPERASIONAL TUTUP: input hanya jam 21.00 - 08.00'
     });
   }
 
@@ -532,7 +532,7 @@ export async function setorJimpitanShiftTotal(req, res) {
   if (!canInputByTime(roles)) {
     return res.status(403).json({
       success: false,
-      message: 'JAM OPERASIONAL TUTUP: setor shift hanya jam 21.00 - 06.00'
+      message: 'JAM OPERASIONAL TUTUP: setor shift hanya jam 21.00 - 08.00'
     });
   }
 
