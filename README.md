@@ -4,7 +4,7 @@ KasRT adalah aplikasi kas RT berbasis:
 - Frontend: Next.js di Vercel (`frontend`)
 - Backend API: Node.js di Debian (`backend`)
 - Database: PostgreSQL di Neon
-- Cache: Redis di Upstash
+- Cache produksi VPS: Redis dedicated KasRT di Docker (`kasrt-redis`)
 - WA Gateway: service terpisah di Debian (`wa-gateway`)
 
 ## Arsitektur
@@ -12,7 +12,7 @@ KasRT adalah aplikasi kas RT berbasis:
 - Frontend membaca API melalui `NEXT_PUBLIC_API_URL`.
 - Backend memakai JWT untuk endpoint sensitif.
 - Integrasi Telegram dan WA Gateway untuk notifikasi sesuai pengaturan Management.
-- Cache Redis Upstash opsional untuk endpoint baca berat (fallback aman jika Redis tidak tersedia).
+- Cache Redis dedicated VPS dipakai untuk endpoint baca berat; aplikasi tetap fallback ke PostgreSQL jika Redis tidak tersedia.
 
 ## Dokumentasi
 
@@ -51,7 +51,7 @@ Wajib:
 
 Infrastruktur:
 - `DATABASE_URL` diisi connection string PostgreSQL Neon.
-- `REDIS_URL` diisi connection string Redis Upstash, biasanya berawalan `rediss://`.
+- Pada VPS, `REDIS_URL` dioverride Compose menjadi `redis://kasrt-redis:6379/0`. Untuk deployment managed/non-VPS, gunakan connection string Redis managed seperti `rediss://...`.
 - `WA_LAB_BASE_URL` dan `WA_LAB_SECRET` dipakai untuk koneksi ke WA Gateway Debian.
 - Pengaturan operasional reminder WA dan JID grup disimpan dari `/management/whatsapp`, bukan env.
 
@@ -73,7 +73,7 @@ User yang sudah menghubungkan akun Telegram dari menu Profil/Akun dapat memakai 
 Command yang tidak tersedia akan diarahkan untuk memakai `/help`.
 
 Opsional performa:
-- `REDIS_URL` (contoh: `rediss://...`)
+- `REDIS_URL` (VPS: `redis://kasrt-redis:6379/0`; managed: `rediss://...`)
 
 ### Frontend Vercel (`frontend/.env.local` untuk lokal atau Environment Variables Vercel)
 
@@ -121,16 +121,19 @@ cd backend
 npm run db:indexes
 ```
 
-2. Redis cache (opsional):
+2. Redis cache:
 - `dashboard:warga:<user_id>:<month>`
+- `dashboard:admin:<module>:<variant>`
 - `jimpitan:schedule:weekly:v1`
 - Jika Redis down/missing, aplikasi tetap jalan tanpa cache.
+- Konfigurasi VPS memakai service `kasrt-redis` internal Docker, cache-only tanpa persistence, maksimal 128 MB.
+- Detail TTL, guard schema, pool PostgreSQL, dan deployment Redis ada di `docs/performance.md`.
 
 ## Deploy
 
 - Frontend dideploy ke Vercel dari folder `frontend`.
 - Backend dan WA Gateway berjalan sebagai container Docker di Debian.
-- PostgreSQL menggunakan Neon dan Redis menggunakan Upstash.
+- PostgreSQL menggunakan Neon. VPS menggunakan Redis dedicated KasRT; Upstash hanya diperlukan untuk deployment managed/non-VPS.
 - Cloudflare Tunnel mempublikasikan backend dan WA Gateway tanpa membuka port service ke publik secara langsung.
 - `CRON_SECRET` pada Vercel dan backend harus sama.
 - Detail Docker/Cloudflare tersedia di `infra/vps/README.md`.

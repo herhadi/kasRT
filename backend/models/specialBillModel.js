@@ -1,7 +1,9 @@
 import { pool } from '../db.js';
 import { ELIGIBLE_USERS_CLAUSE } from './eligibleUsersSql.js';
+let specialBillTablesReady = false;
+let specialBillTablesEnsuring = null;
 
-export async function ensureSpecialBillTables() {
+async function ensureSpecialBillTablesInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS special_bill_members (
       warga_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -117,6 +119,16 @@ export async function ensureSpecialBillTables() {
     CREATE INDEX IF NOT EXISTS idx_special_bill_payments_bill_status
     ON special_bill_payments (bill_id, status, batch_id)
   `);
+}
+
+export async function ensureSpecialBillTables() {
+  if (specialBillTablesReady) return;
+  if (!specialBillTablesEnsuring) {
+    specialBillTablesEnsuring = ensureSpecialBillTablesInternal()
+      .then(() => { specialBillTablesReady = true; })
+      .finally(() => { specialBillTablesEnsuring = null; });
+  }
+  await specialBillTablesEnsuring;
 }
 
 export async function listSpecialBillMembers() {

@@ -56,6 +56,20 @@ Setelah ubah `backend/.env`, deploy/recreate backend:
 docker compose -f docker-compose.vps.yml up -d --build kasrt-backend
 ```
 
+## Redis Cache KasRT
+
+Compose VPS menyediakan service `kasrt-redis` dedicated untuk cache KasRT. Service ini hanya berada di network internal Docker, tidak membuka port Redis ke host, tidak memakai persistence, dan dibatasi memory 128 MB. Backend otomatis memakai `redis://kasrt-redis:6379/0`; nilai `REDIS_URL` dari `backend/.env` tidak mengalahkan override Compose ini.
+
+Untuk menyalakan atau memeriksa Redis secara manual:
+
+```bash
+docker compose -f docker-compose.vps.yml up -d kasrt-redis
+docker compose -f docker-compose.vps.yml ps kasrt-redis
+docker compose -f docker-compose.vps.yml exec -T kasrt-redis redis-cli ping
+```
+
+Script `infra/vps/deploy-backend.sh` menyalakan Redis dan menunggu status `healthy` sebelum membuat ulang backend. Redis Eduflow pada host yang sama tidak digunakan bersama.
+
 ## WA Gateway Lab
 
 WA Gateway Lab melayani percakapan manual 1:1 dan uji reminder jimpitan terbatas. Service berada di compose root dengan nama `kasrt-wa-lab`, dan seluruh pengiriman melewati `baileys-antiban`.

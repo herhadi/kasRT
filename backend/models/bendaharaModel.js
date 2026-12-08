@@ -6,8 +6,12 @@ const KAS_IURAN_WAJIB = 'Kas Iuran Wajib';
 const KAS_JIMPITAN = 'Kas Jimpitan';
 const KAS_SEWA_ASET = 'Kas Sewa Aset';
 const DEFAULT_IURAN_WAJIB_FEE = 30000;
+let iuranTariffReady = false;
+let iuranTariffEnsuring = null;
+let iuranMemberReady = false;
+let iuranMemberEnsuring = null;
 
-export async function ensureIuranTariffTable() {
+async function ensureIuranTariffTableInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS iw_tariffs (
       id UUID PRIMARY KEY,
@@ -30,7 +34,17 @@ export async function ensureIuranTariffTable() {
   }
 }
 
-export async function ensureIuranMemberTable() {
+export async function ensureIuranTariffTable() {
+  if (iuranTariffReady) return;
+  if (!iuranTariffEnsuring) {
+    iuranTariffEnsuring = ensureIuranTariffTableInternal()
+      .then(() => { iuranTariffReady = true; })
+      .finally(() => { iuranTariffEnsuring = null; });
+  }
+  await iuranTariffEnsuring;
+}
+
+async function ensureIuranMemberTableInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS iw_members (
       warga_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -41,6 +55,16 @@ export async function ensureIuranMemberTable() {
     )
   `);
   await pool.query(`ALTER TABLE iw_members ALTER COLUMN is_active SET DEFAULT FALSE`);
+}
+
+export async function ensureIuranMemberTable() {
+  if (iuranMemberReady) return;
+  if (!iuranMemberEnsuring) {
+    iuranMemberEnsuring = ensureIuranMemberTableInternal()
+      .then(() => { iuranMemberReady = true; })
+      .finally(() => { iuranMemberEnsuring = null; });
+  }
+  await iuranMemberEnsuring;
 }
 
 export async function listIuranWajibTariffs() {

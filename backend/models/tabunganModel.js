@@ -3,8 +3,10 @@ import { randomUUID } from 'crypto';
 import { ELIGIBLE_USERS_CLAUSE } from './eligibleUsersSql.js';
 
 export const TABUNGAN_MINIMUM_FEE = 5000;
+let tabunganTablesReady = false;
+let tabunganTablesEnsuring = null;
 
-export async function ensureTabunganTables() {
+async function ensureTabunganTablesInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS tab_savings_tariffs (
       id UUID PRIMARY KEY,
@@ -214,6 +216,16 @@ export async function ensureTabunganTables() {
       [randomUUID(), TABUNGAN_MINIMUM_FEE]
     );
   }
+}
+
+export async function ensureTabunganTables() {
+  if (tabunganTablesReady) return;
+  if (!tabunganTablesEnsuring) {
+    tabunganTablesEnsuring = ensureTabunganTablesInternal()
+      .then(() => { tabunganTablesReady = true; })
+      .finally(() => { tabunganTablesEnsuring = null; });
+  }
+  await tabunganTablesEnsuring;
 }
 
 export async function ensureTabunganMembersFromEligible() {

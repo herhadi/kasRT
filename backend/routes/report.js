@@ -17,6 +17,7 @@ import {
   laporanBulanan
 } from '../controllers/reportController.js';
 import { asyncHandler } from '../middleware/auth.js';
+import { adminDashboardCache } from '../middleware/dashboardCache.js';
 
 const router = express.Router();
 
@@ -40,6 +41,7 @@ router.get(
   '/dashboard-admin-jimpitan',
   auth,
   allowRoles('Admin Jimpitan', 'Ketua'),
+  adminDashboardCache('jimpitan'),
   asyncHandler(dashboardAdminJimpitan)
 );
 
@@ -47,6 +49,7 @@ router.get(
   '/dashboard-admin-pembangunan',
   auth,
   allowRoles('Admin Pembangunan', 'Ketua'),
+  adminDashboardCache('pembangunan'),
   asyncHandler(dashboardAdminPembangunan)
 );
 
@@ -54,6 +57,7 @@ router.get(
   '/dashboard-admin-internet',
   auth,
   allowRoles('Admin Internet', 'Ketua'),
+  adminDashboardCache('internet'),
   asyncHandler(dashboardAdminInternet)
 );
 
@@ -61,6 +65,7 @@ router.get(
   '/dashboard-admin-koperasi',
   auth,
   allowRoles('Admin Koperasi', 'Ketua'),
+  adminDashboardCache('koperasi'),
   asyncHandler(dashboardAdminKoperasi)
 );
 
@@ -68,6 +73,7 @@ router.get(
   '/dashboard-admin-bendahara',
   auth,
   allowRoles('Bendahara', 'Ketua'),
+  adminDashboardCache('bendahara'),
   asyncHandler(dashboardAdminBendahara)
 );
 
@@ -75,6 +81,7 @@ router.get(
   '/dashboard-admin-lingkungan',
   auth,
   allowRoles('Admin Lingkungan', 'Ketua'),
+  adminDashboardCache('lingkungan'),
   asyncHandler(dashboardAdminLingkungan)
 );
 
@@ -82,6 +89,7 @@ router.get(
   '/dashboard-admin-sosial',
   auth,
   allowRoles('Admin Sosial', 'Ketua'),
+  adminDashboardCache('sosial', (req) => req.query.month || 'current'),
   asyncHandler(dashboardAdminSosial)
 );
 

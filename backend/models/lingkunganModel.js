@@ -4,8 +4,12 @@ import { ELIGIBLE_USERS_CLAUSE } from './eligibleUsersSql.js';
 
 export const LINGKUNGAN_MONTHLY_FEE = 20000;
 const MEMBER_START_MONTH = '2026-01';
+let lingkunganTablesReady = false;
+let lingkunganTablesEnsuring = null;
+let lingkunganMembersSyncedAt = 0;
+let lingkunganMembersSyncing = null;
 
-export async function ensureLingkunganTables() {
+async function ensureLingkunganTablesInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS module_opening_balances (
       module_key VARCHAR(30) NOT NULL,
@@ -82,7 +86,17 @@ export async function ensureLingkunganTables() {
   }
 }
 
-export async function ensureLingkunganMembersFromWarga() {
+export async function ensureLingkunganTables() {
+  if (lingkunganTablesReady) return;
+  if (!lingkunganTablesEnsuring) {
+    lingkunganTablesEnsuring = ensureLingkunganTablesInternal()
+      .then(() => { lingkunganTablesReady = true; })
+      .finally(() => { lingkunganTablesEnsuring = null; });
+  }
+  await lingkunganTablesEnsuring;
+}
+
+async function ensureLingkunganMembersFromWargaInternal() {
   await pool.query(`
     WITH warga_role AS (
       SELECT DISTINCT u.id
@@ -104,6 +118,16 @@ export async function ensureLingkunganMembersFromWarga() {
     SELECT id, FALSE, '${MEMBER_START_MONTH}' FROM warga_final
     ON CONFLICT (warga_id) DO NOTHING
   `);
+}
+
+export async function ensureLingkunganMembersFromWarga() {
+  if (Date.now() - lingkunganMembersSyncedAt < 300_000) return;
+  if (!lingkunganMembersSyncing) {
+    lingkunganMembersSyncing = ensureLingkunganMembersFromWargaInternal()
+      .then(() => { lingkunganMembersSyncedAt = Date.now(); })
+      .finally(() => { lingkunganMembersSyncing = null; });
+  }
+  await lingkunganMembersSyncing;
 }
 
 export async function listLingkunganMembers() {

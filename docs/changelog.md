@@ -8,6 +8,8 @@
 - Cache ringkasan dashboard warga diperpanjang menjadi 300 detik, pemeriksaan schema Jimpitan dijalankan sekali per proses, dan pool PostgreSQL dibatasi agar query serta koneksi berulang tidak membebani Neon.
 - VPS kini memakai Redis dedicated KasRT internal Docker sebagai cache-only, dengan batas memory 128 MB dan tanpa persistence; Redis Eduflow tidak digunakan bersama.
 - Script deploy VPS kini menyalakan dan menunggu `kasrt-redis` healthy sebelum deploy backend.
+- Dashboard admin kini memakai cache Redis 120 detik agar aggregate Bendahara dan modul lain tidak menghitung ulang pada setiap pembukaan halaman.
+- Sinkronisasi anggota Internet dan Lingkungan dibatasi sekali per 5 menit per proses agar halaman daftar tidak menjalankan query sinkronisasi berulang.
 
 ## 2026-11-22
 

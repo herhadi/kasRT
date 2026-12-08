@@ -6,6 +6,10 @@ Beranda memuat beberapa panel secara paralel. Ringkasan warga, keuangan, dan Int
 
 Cache dapat diinvalidasi setelah perubahan data warga atau transaksi agar data berikutnya tetap segar. Permintaan `refresh=1` pada dashboard melewati cache dan hanya dipakai untuk kebutuhan eksplisit.
 
+Dashboard admin memakai cache Redis TTL 120 detik dengan key per modul. Cache ini dipakai untuk aggregate yang relatif mahal seperti ringkasan Bendahara, tren iuran, dan statistik modul. Data dapat tertinggal maksimal selama TTL tersebut.
+
+Sinkronisasi anggota Internet dan Lingkungan dari eligible users dibatasi sekali per 5 menit per proses. Ini tetap menangkap warga baru tanpa menjalankan `INSERT ... ON CONFLICT` pada setiap request halaman.
+
 ## Pemeriksaan Schema
 
 Pemeriksaan tabel/kolom Jimpitan menggunakan guard in-process. DDL seperti `CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... IF NOT EXISTS`, dan pembaruan migrasi ringan dijalankan sekali setelah proses backend mulai, bukan pada setiap cache miss atau request dashboard.
