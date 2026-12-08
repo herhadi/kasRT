@@ -1,4 +1,31 @@
 services:
+  kasrt-redis:
+    image: redis:7-alpine
+    container_name: kasrt-redis
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    mem_limit: 128m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
   kasrt-backend:
     build:
       context: ./backend
@@ -9,6 +36,10 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3005
+      REDIS_URL: redis://kasrt-redis:6379/0
+    depends_on:
+      kasrt-redis:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${KASRT_BACKEND_PORT:-3005}:3005"
     restart: unless-stopped

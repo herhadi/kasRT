@@ -36,6 +36,7 @@ const IURAN_WAJIB_TARGET = 30000;
 const INTERNET_TARGET_BULANAN = 60000;
 const LINGKUNGAN_TARGET_BULANAN = Number(process.env.LINGKUNGAN_TARGET_BULANAN || 60000);
 const PEMBANGUNAN_MINIMAL_BULANAN = 5000;
+const DASHBOARD_CACHE_TTL_SECONDS = 300;
 
 export async function myContributionDetail(req, res) {
   try {
@@ -77,7 +78,7 @@ export async function dashboardWargaInternet(req, res) {
       : internet_bulan_ini < INTERNET_TARGET_BULANAN ? 'MENUNGGAK'
       : internet_bulan_ini === INTERNET_TARGET_BULANAN ? 'PAS' : 'LEBIH';
     const payload = { success: true, data: { internet_bulan_ini, internet_target_bulanan: INTERNET_TARGET_BULANAN, internet_is_member: isMember, internet_status } };
-    await setCacheJson(cacheKey, payload, 60);
+    await setCacheJson(cacheKey, payload, DASHBOARD_CACHE_TTL_SECONDS);
     return res.json(payload);
   } catch (err) {
     console.error(err);
@@ -130,7 +131,7 @@ export async function dashboardWargaFinance(req, res) {
         }
       }
     };
-    await setCacheJson(cacheKey, payload, 60);
+    await setCacheJson(cacheKey, payload, DASHBOARD_CACHE_TTL_SECONDS);
     return res.json(payload);
   } catch (err) {
     console.error(err);
@@ -314,7 +315,7 @@ export async function dashboardWarga(req, res) {
         special_bills: specialBills
       }
     };
-    const cacheSaved = await setCacheJson(cacheKey, payload, 60);
+    const cacheSaved = await setCacheJson(cacheKey, payload, DASHBOARD_CACHE_TTL_SECONDS);
     res.set('X-Cache-Store', cacheSaved ? 'OK' : 'SKIP');
     return res.json(payload);
   } catch (err) {

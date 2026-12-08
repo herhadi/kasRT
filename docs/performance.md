@@ -1,0 +1,23 @@
+# Optimasi Performa dan Database
+
+## Dashboard Warga
+
+Beranda memuat beberapa panel secara paralel. Ringkasan warga, keuangan, dan Internet menggunakan Redis dengan TTL 300 detik. Jika Redis tidak tersedia, backend tetap berjalan dengan fallback query database.
+
+Cache dapat diinvalidasi setelah perubahan data warga atau transaksi agar data berikutnya tetap segar. Permintaan `refresh=1` pada dashboard melewati cache dan hanya dipakai untuk kebutuhan eksplisit.
+
+## Pemeriksaan Schema
+
+Pemeriksaan tabel/kolom Jimpitan menggunakan guard in-process. DDL seperti `CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... IF NOT EXISTS`, dan pembaruan migrasi ringan dijalankan sekali setelah proses backend mulai, bukan pada setiap cache miss atau request dashboard.
+
+## Redis VPS
+
+Deployment VPS memakai service `kasrt-redis` dedicated di Docker Compose. Redis hanya dapat diakses dari network internal Compose, tidak membuka port ke host, tidak memakai persistence, dan dibatasi memory 128 MB dengan kebijakan `allkeys-lru`. Cache boleh hilang saat container restart karena data sumber tetap berada di PostgreSQL.
+
+Backend VPS dipaksa menggunakan `redis://kasrt-redis:6379/0` melalui konfigurasi Compose. Redis Eduflow dan Redis managed tidak dipakai bersama untuk mencegah benturan key serta ketergantungan jaringan eksternal.
+
+## Pool PostgreSQL
+
+Pool backend dibatasi maksimal 3 koneksi idle selama 10 detik, dengan timeout koneksi 10 detik. Redis tetap menjadi cache opsional; kegagalan Redis tidak boleh membuat request menggantung.
+
+Perubahan ini menurunkan query berulang saat banyak warga membuka beranda bersamaan, tanpa mengubah kontrak endpoint dashboard.

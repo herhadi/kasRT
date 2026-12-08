@@ -1,6 +1,11 @@
 import { pool } from '../db.js';
 import { ELIGIBLE_USERS_CLAUSE } from './eligibleUsersSql.js';
 
+let jimpitanScheduleReady = false;
+let jimpitanScheduleEnsuring = null;
+let jimpitanTopupsReady = false;
+let jimpitanTopupsEnsuring = null;
+
 export async function ensureJimpitanShiftDaysTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS jimpitan_shift_days (
@@ -138,7 +143,7 @@ export async function ensureJimpitanExternalParticipantsTable() {
   `);
 }
 
-export async function ensureJimpitanTopupsTable() {
+async function ensureJimpitanTopupsTableInternal() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS jimpitan_topups (
       id BIGSERIAL PRIMARY KEY,
@@ -157,6 +162,16 @@ export async function ensureJimpitanTopupsTable() {
     WHERE month_key IS NULL
   `);
   await pool.query(`CREATE INDEX IF NOT EXISTS jimpitan_topups_month_idx ON jimpitan_topups (month_key, warga_id)`);
+}
+
+export async function ensureJimpitanTopupsTable() {
+  if (jimpitanTopupsReady) return;
+  if (!jimpitanTopupsEnsuring) {
+    jimpitanTopupsEnsuring = ensureJimpitanTopupsTableInternal()
+      .then(() => { jimpitanTopupsReady = true; })
+      .finally(() => { jimpitanTopupsEnsuring = null; });
+  }
+  await jimpitanTopupsEnsuring;
 }
 
 export async function ensureJimpitanMembersTable() {
@@ -231,7 +246,7 @@ export async function ensureJimpitanBatchModeColumns() {
   `);
 }
 
-export async function ensureJimpitanScheduleColumns() {
+async function ensureJimpitanScheduleColumnsInternal() {
   await ensureJimpitanShiftDaysTable();
   await ensureJimpitanReminderLogTable();
   await ensureJimpitanRouteOrderTable();
@@ -245,6 +260,16 @@ export async function ensureJimpitanScheduleColumns() {
       ADD COLUMN IF NOT EXISTS jimpitan_shift_hari SMALLINT,
       ADD COLUMN IF NOT EXISTS jimpitan_alias VARCHAR(40)
   `);
+}
+
+export async function ensureJimpitanScheduleColumns() {
+  if (jimpitanScheduleReady) return;
+  if (!jimpitanScheduleEnsuring) {
+    jimpitanScheduleEnsuring = ensureJimpitanScheduleColumnsInternal()
+      .then(() => { jimpitanScheduleReady = true; })
+      .finally(() => { jimpitanScheduleEnsuring = null; });
+  }
+  await jimpitanScheduleEnsuring;
 }
 
 export async function getJimpitanModeHistory() {
