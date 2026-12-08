@@ -86,6 +86,28 @@ fi
 
 echo "Service backend: $SERVICE"
 
+if grep -Fxq "kasrt-redis" <<<"$AVAILABLE_SERVICES"; then
+  echo "Menyalakan dependency Redis KasRT"
+  docker compose -f "$COMPOSE_FILE" up --detach kasrt-redis
+  for attempt in {1..30}; do
+    REDIS_HEALTH="$(docker inspect -f '{{.State.Health.Status}}' kasrt-redis 2>/dev/null || true)"
+    if [[ "$REDIS_HEALTH" == "healthy" ]]; then
+      break
+    fi
+    if [[ "$REDIS_HEALTH" == "unhealthy" ]]; then
+      echo "Health check kasrt-redis gagal." >&2
+      docker compose -f "$COMPOSE_FILE" logs --tail=50 kasrt-redis >&2
+      exit 1
+    fi
+    sleep 2
+  done
+  if [[ "$(docker inspect -f '{{.State.Health.Status}}' kasrt-redis 2>/dev/null || true)" != "healthy" ]]; then
+    echo "kasrt-redis belum healthy setelah 60 detik." >&2
+    docker compose -f "$COMPOSE_FILE" logs --tail=50 kasrt-redis >&2
+    exit 1
+  fi
+fi
+
 docker compose -f "$COMPOSE_FILE" build "$SERVICE"
 docker compose -f "$COMPOSE_FILE" up --detach --no-deps --force-recreate "$SERVICE"
 

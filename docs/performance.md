@@ -16,6 +16,8 @@ Deployment VPS memakai service `kasrt-redis` dedicated di Docker Compose. Redis 
 
 Backend VPS dipaksa menggunakan `redis://kasrt-redis:6379/0` melalui konfigurasi Compose. Redis Eduflow dan Redis managed tidak dipakai bersama untuk mencegah benturan key serta ketergantungan jaringan eksternal.
 
+Script deployment menyalakan `kasrt-redis` dan menunggu status `healthy` sebelum membuat ulang backend. Flag `--no-deps` tetap dipakai untuk backend agar service WA Gateway tidak ikut direstart.
+
 ## Pool PostgreSQL
 
 Pool backend dibatasi maksimal 3 koneksi idle selama 10 detik, dengan timeout koneksi 10 detik. Redis tetap menjadi cache opsional; kegagalan Redis tidak boleh membuat request menggantung.
