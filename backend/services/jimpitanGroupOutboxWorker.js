@@ -1,4 +1,4 @@
-import { getJimpitanDailyRecapByMonth } from '../models/jimpitanModel.js';
+import { getJimpitanDailyRecapByMonth, hasJimpitanInputOnDate } from '../models/jimpitanModel.js';
 import {
   claimJimpitanGroupNotification,
   enqueueJimpitanMonthlyCloseNotification,
@@ -69,8 +69,13 @@ async function queueMonthlyCloseIfDue() {
   const monthKey = `${monthDate.getUTCFullYear()}-${String(monthDate.getUTCMonth() + 1).padStart(2, '0')}`;
   const lastDay = new Date(Date.UTC(Number(now.year), Number(now.month) - 1, 0));
   const operationalDate = `${lastDay.getUTCFullYear()}-${String(lastDay.getUTCMonth() + 1).padStart(2, '0')}-${String(lastDay.getUTCDate()).padStart(2, '0')}`;
-  const job = await enqueueJimpitanMonthlyCloseNotification({ monthKey, operationalDate });
+  const hasLastDayInput = await hasJimpitanInputOnDate(operationalDate);
   lastMonthlyCloseCheckMinute = checkMinute;
+  if (hasLastDayInput) {
+    console.info(`[WA JIMPITAN GROUP] monthly close skipped for ${monthKey}: input exists on ${operationalDate}`);
+    return;
+  }
+  const job = await enqueueJimpitanMonthlyCloseNotification({ monthKey, operationalDate });
   if (job) console.info(`[WA JIMPITAN GROUP] queued monthly close for ${monthKey} at ${currentTime} WIB (outbox #${job.id})`);
 }
 
@@ -93,7 +98,10 @@ async function scheduleNextMonthlyCloseInternal() {
 
   if (settings?.enabled !== false && day <= 3) {
     const todayTarget = targetDateAtJakartaTime(year, month, day, configuredTime);
-    target = now < todayTarget ? todayTarget : new Date(now.getTime() + 1000);
+    // If the backend starts after today's send time, startup recovery handles
+    // the missed close once. Do not schedule now+1s, which creates a tight loop
+    // throughout calendar days 1-3.
+    target = now < todayTarget ? todayTarget : null;
   }
 
   if (!target) {
@@ -260,6 +268,9 @@ export async function startJimpitanGroupOutboxWorker() {
   started = true;
   console.info('[WA JIMPITAN GROUP] persistent outbox worker started (event-driven; startup recovery only)');
   scheduleOutboxWake();
+  // Recover a missed monthly close once when the backend starts during the
+  // first three calendar days after the configured send time.
+  await queueMonthlyCloseIfDue();
   void scheduleNextMonthlyClose();
 }
 

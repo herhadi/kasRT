@@ -1648,3 +1648,22 @@ export async function getJimpitanDailyRecapByMonth(month) {
     }))
   };
 }
+
+export async function hasJimpitanInputOnDate(operationalDate) {
+  const result = await pool.query(
+    `SELECT (
+       EXISTS (
+         SELECT 1 FROM jimpitan_details
+         WHERE tanggal::date = $1::date
+       )
+       OR EXISTS (
+         SELECT 1 FROM jimpitan_batches
+         WHERE operational_date::date = $1::date
+           AND batch_mode = 'SHIFT_TOTAL'
+           AND COALESCE(note, '') NOT LIKE '[ADMIN_MONTHLY]%'
+       )
+     ) AS has_input`,
+    [operationalDate]
+  );
+  return Boolean(result.rows[0]?.has_input);
+}
