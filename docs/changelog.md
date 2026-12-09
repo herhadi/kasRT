@@ -6,6 +6,7 @@
 - Batas input Jimpitan diseragamkan sampai pukul **08.00 WIB** pada validasi backend, label halaman, template Telegram/WhatsApp, dan dokumentasi.
 - Scheduler rekap bulanan diperbaiki agar catch-up setelah pukul 08.00 hanya berjalan satu kali dan tidak membuat loop pada tanggal 1–3. Rekap tetap dibuat meskipun hari terakhir bulan tidak memiliki input petugas.
 - Monthly-close otomatis kini dilewati jika tanggal terakhir bulan sudah memiliki input petugas; jika tidak ada input, sistem melakukan satu pemeriksaan `EXISTS` ringan lalu membuat outbox rekap.
+- Worker outbox kini menjadwalkan retry 60 detik setelah koneksi database terputus agar status `PENDING` pulih otomatis tanpa loop query cepat.
 
 ## 2026-12-07
 

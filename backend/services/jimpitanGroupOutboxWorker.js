@@ -245,6 +245,9 @@ async function tick() {
     if (nextDelay !== null) scheduleOutboxWake(nextDelay);
   } catch (error) {
     console.error('[WA JIMPITAN GROUP] outbox poll failed:', error instanceof Error ? error.message : String(error));
+    // A transient Neon/network reset must not permanently stop the worker.
+    // Retry slowly so recovery is automatic without creating a tight DB loop.
+    scheduleOutboxWake(60_000);
   } finally {
     running = false;
   }
