@@ -37,6 +37,49 @@ const corsOrigins = String(process.env.CORS_ORIGINS || '')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+const requestStats = new Map();
+const REQUEST_SUMMARY_INTERVAL_MS = 5 * 60_000;
+
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  res.on('finish', () => {
+    const route = `${req.method} ${req.path}`;
+    const current = requestStats.get(route) || { count: 0, errors: 0, total_ms: 0, max_ms: 0 };
+    const durationMs = Date.now() - startedAt;
+    current.count += 1;
+    current.errors += res.statusCode >= 500 ? 1 : 0;
+    current.total_ms += durationMs;
+    current.max_ms = Math.max(current.max_ms, durationMs);
+    requestStats.set(route, current);
+    if (durationMs >= 500 || res.statusCode >= 500) {
+      console.info('[HTTP SLOW/ERROR]', JSON.stringify({
+        method: req.method,
+        path: req.path,
+        status: res.statusCode,
+        duration_ms: durationMs
+      }));
+    }
+  });
+  next();
+});
+
+const requestSummaryTimer = setInterval(() => {
+  if (requestStats.size === 0) {
+    console.info('[HTTP SUMMARY] no requests in the last 5 minutes');
+    return;
+  }
+  const routes = Array.from(requestStats.entries()).map(([route, stats]) => ({
+    route,
+    count: stats.count,
+    errors: stats.errors,
+    avg_ms: Math.round(stats.total_ms / stats.count),
+    max_ms: stats.max_ms
+  }));
+  console.info('[HTTP SUMMARY]', JSON.stringify({ routes }));
+  requestStats.clear();
+}, REQUEST_SUMMARY_INTERVAL_MS);
+requestSummaryTimer.unref?.();
+
 app.use(cors({
   exposedHeaders: ['X-Cache', 'X-Cache-Store'],
   // Allow requests with no origin (like mobile apps, curl)

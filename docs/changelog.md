@@ -4,6 +4,7 @@
 
 ### Diperbaiki
 - Menambahkan logging selektif untuk query Neon yang lambat/gagal dan tahap penting reminder Jimpitan agar sumber beban dapat ditelusuri tanpa mencatat nilai parameter.
+- Menambahkan ringkasan request backend, hit/miss cache dashboard, dan aktivitas tick outbox untuk membedakan trafik pengguna dari worker internal.
 
 ## 2026-12-10
 

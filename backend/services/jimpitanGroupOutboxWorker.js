@@ -235,14 +235,22 @@ async function tick() {
     return;
   }
   running = true;
+  const startedAt = Date.now();
+  let processed = 0;
   try {
     // Outbox delivery is independent of the monthly scheduler. A slow settings
     // query or monthly-close enqueue must never block daily setoran notifications.
     for (let count = 0; count < 10; count += 1) {
       if (!(await processOne())) break;
+      processed += 1;
     }
     const nextDelay = await getNextJimpitanGroupNotificationDelayMs();
     if (nextDelay !== null) scheduleOutboxWake(nextDelay);
+    console.info('[WA JIMPITAN GROUP] outbox tick', JSON.stringify({
+      processed,
+      next_delay_ms: nextDelay,
+      duration_ms: Date.now() - startedAt
+    }));
   } catch (error) {
     console.error('[WA JIMPITAN GROUP] outbox poll failed:', error instanceof Error ? error.message : String(error));
     // A transient Neon/network reset must not permanently stop the worker.

@@ -11,6 +11,7 @@ export function dashboardCache(keyFactory, ttlSeconds = ADMIN_DASHBOARD_TTL_SECO
     try {
       const cached = await getCacheJson(key);
       if (cached) {
+        console.info('[CACHE] dashboard hit', JSON.stringify({ path: req.path }));
         res.set('X-Cache', 'HIT');
         return res.json(cached);
       }
@@ -19,6 +20,7 @@ export function dashboardCache(keyFactory, ttlSeconds = ADMIN_DASHBOARD_TTL_SECO
       if (pending) {
         const value = await pending;
         if (value) {
+          console.info('[CACHE] dashboard single-flight hit', JSON.stringify({ path: req.path }));
           res.set('X-Cache', 'HIT');
           return res.json(value);
         }
@@ -28,6 +30,7 @@ export function dashboardCache(keyFactory, ttlSeconds = ADMIN_DASHBOARD_TTL_SECO
     }
 
     res.set('X-Cache', 'MISS');
+    console.info('[CACHE] dashboard miss', JSON.stringify({ path: req.path }));
     let resolveFlight;
     const flight = new Promise((resolve) => { resolveFlight = resolve; });
     inFlight.set(key, flight);
