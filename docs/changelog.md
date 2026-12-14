@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-14
+
+### Diperbaiki
+- Menambahkan logging selektif untuk query Neon yang lambat/gagal dan tahap penting reminder Jimpitan agar sumber beban dapat ditelusuri tanpa mencatat nilai parameter.
+
+## 2026-12-10
+
+### Ditambahkan
+- Modul root `/management/neon` untuk melihat status pool, cek koneksi, serta connect/disconnect pool PostgreSQL Neon dari backend.
+- Logging kritis koneksi database pada startup, error pool, dan aksi kontrol dari Management tanpa logging setiap query.
+
 ## 2026-12-08
 
 ### Diperbaiki

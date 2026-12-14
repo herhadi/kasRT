@@ -399,6 +399,18 @@ export default function ManagementHomePage() {
                 <p className="mt-1 text-xs text-[var(--text-muted)]">Atur reminder, jumlah penerima, status nomor, dan QR koneksi.</p>
               </Link>
             ) : null}
+            {hasAnyRole(user, ['root']) ? (
+              <Link
+                href="/management/neon"
+                className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 text-left transition hover:bg-[var(--surface-strong)]"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Database Neon</p>
+                  <span className="text-xs font-bold text-[var(--accent)]">Buka ↗</span>
+                </div>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">Cek, connect, dan disconnect pool database backend.</p>
+              </Link>
+            ) : null}
           </div>
         </Card>
         {isRoot && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('wa_gateway') === '1' ? (

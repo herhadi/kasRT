@@ -28,4 +28,10 @@ Script deployment menyalakan `kasrt-redis` dan menunggu status `healthy` sebelum
 
 Pool backend dibatasi maksimal 3 koneksi idle selama 10 detik, dengan timeout koneksi 10 detik. Redis tetap menjadi cache opsional; kegagalan Redis tidak boleh membuat request menggantung.
 
+## Monitoring Neon
+
+Root dapat membuka `/management/neon` untuk melihat status pool, menjalankan pemeriksaan koneksi, atau memutus/menyambungkan kembali pool aplikasi. Disconnect hanya menutup koneksi pool backend; tidak mematikan project atau database Neon. Log kritis dicatat saat startup, koneksi berhasil/gagal, pool error, aksi connect/disconnect dari Management, serta query yang gagal atau berlangsung minimal satu detik. Nilai parameter query tidak dicatat.
+
+Reminder Jimpitan juga mencatat tahap `recipients_loaded`, `telegram_finished`, `wa_finished`, dan `completed`. Ini membantu membedakan query Neon yang lambat dari proses pengiriman WA yang memang dapat menunggu lebih lama. Timeout cron saja tidak cukup untuk menyimpulkan bahwa Neon sedang terbebani.
+
 Perubahan ini menurunkan query berulang saat banyak warga membuka beranda bersamaan, tanpa mengubah kontrak endpoint dashboard.

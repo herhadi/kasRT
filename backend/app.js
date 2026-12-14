@@ -28,6 +28,7 @@ import { ensureAssetTables } from './models/assetModel.js';
 import { ensureAppSettingsTable } from './models/appSettingModel.js';
 import { ensureMembershipRequestTables } from './models/membershipRequestModel.js';
 import { startJimpitanGroupOutboxWorker } from './services/jimpitanGroupOutboxWorker.js';
+import { checkDatabaseConnection } from './db.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3005);
@@ -97,6 +98,7 @@ app.use((err, _req, res, _next) => {
 
 async function startServer() {
   try {
+    await checkDatabaseConnection('startup');
     await ensureCoreMasterData();
     await ensureInternetTables();
     await ensureLingkunganTables();

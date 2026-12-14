@@ -895,6 +895,14 @@ export async function saveMyJimpitanRouteOrder(req, res) {
 }
 
 export async function sendJimpitanShiftReminder(req, res) {
+  const reminderStartedAt = Date.now();
+  const logReminder = (stage, extra = {}) => {
+    console.info('[JIMPITAN REMINDER]', JSON.stringify({
+      stage,
+      duration_ms: Date.now() - reminderStartedAt,
+      ...extra
+    }));
+  };
   const configuredSecret = process.env.CRON_SECRET || '';
   const incomingSecret = String(req.headers['x-cron-secret'] || '');
   const authHeader = String(req.headers.authorization || '');
@@ -960,9 +968,18 @@ export async function sendJimpitanShiftReminder(req, res) {
       : [];
     const waRecipients = waRecipientRows.length;
     const totalRecipients = telegramRecipients.length + waRecipients;
+    logReminder('recipients_loaded', {
+      shift_day: shiftDay,
+      petugas: petugas.length,
+      telegram: telegramRecipients.length,
+      wa: waRecipients,
+      test_mode: testMode,
+      manual_mode: manualMode
+    });
     const lock = await lockDailyJimpitanReminder(reminderDate, reminderType, totalRecipients);
 
     if (!lock) {
+      logReminder('skipped_duplicate', { shift_day: shiftDay, total_recipients: totalRecipients });
       return res.json({
         success: true,
         skipped: true,
@@ -980,6 +997,7 @@ export async function sendJimpitanShiftReminder(req, res) {
     );
     const telegramSent = telegramResults.filter((item) => item.status === 'fulfilled' && item.value?.success === true).length;
     const telegramFailed = telegramResults.length - telegramSent;
+    logReminder('telegram_finished', { sent: telegramSent, failed: telegramFailed });
     const telegramErrors = [];
     telegramResults.forEach((item, index) => {
       if (item.status === 'rejected') {
@@ -1034,6 +1052,8 @@ export async function sendJimpitanShiftReminder(req, res) {
         message: item.result?.error || item.result?.reason || 'WA tidak mengirim'
       }));
 
+    logReminder('wa_finished', { sent: waSent, failed: waFailed, uncertain: waUncertain });
+
     await updateJimpitanReminderDeliveryLog({
       id: lock.id,
       totalTarget: petugas.length,
@@ -1064,6 +1084,14 @@ export async function sendJimpitanShiftReminder(req, res) {
       );
     }
 
+    logReminder('completed', {
+      shift_day: shiftDay,
+      total_recipients: totalRecipients,
+      telegram_sent: telegramSent,
+      wa_sent: waSent,
+      wa_uncertain: waUncertain
+    });
+
     return res.json({
       success: true,
       shift_day: shiftDay,
@@ -1086,6 +1114,7 @@ export async function sendJimpitanShiftReminder(req, res) {
       test_shift_day: testMode ? shiftDay : null
     });
   } catch (error) {
+    logReminder('failed', { error: error instanceof Error ? error.message : String(error) });
     return res.status(500).json({ success: false, message: error.message });
   }
 }

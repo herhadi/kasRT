@@ -7,6 +7,7 @@ import { deleteTelegramWebhook, getTelegramWebhookInfo, setTelegramWebhook } fro
 import { cronHealthStatus } from '../controllers/cronHealthController.js';
 import { confirmAssetRentalPaymentHandler, getAssetManagementData, recordAssetRental, saveAsset, updateAssetStatus } from '../controllers/assetController.js';
 import { getRecentLoginAudits, getWaGatewayGroups, getWaGatewayQr, getWaGatewayStatus, getWaJimpitanReminderConfig, resetWaGatewaySession, saveWaJimpitanReminderConfig } from '../controllers/managementController.js';
+import { checkNeon, connectNeon, disconnectNeon, getNeonStatus } from '../controllers/neonController.js';
 
 const router = express.Router();
 
@@ -33,6 +34,10 @@ router.get('/wa-gateway/status', allowRoles('root'), asyncHandler(getWaGatewaySt
 router.get('/wa-gateway/qr', allowRoles('root'), asyncHandler(getWaGatewayQr));
 router.get('/wa-gateway/groups', allowRoles('root'), asyncHandler(getWaGatewayGroups));
 router.post('/wa-gateway/reset', allowRoles('root'), asyncHandler(resetWaGatewaySession));
+router.get('/neon/status', allowRoles('root'), asyncHandler(getNeonStatus));
+router.get('/neon/check', allowRoles('root'), asyncHandler(checkNeon));
+router.post('/neon/connect', allowRoles('root'), asyncHandler(connectNeon));
+router.post('/neon/disconnect', allowRoles('root'), asyncHandler(disconnectNeon));
 router.get('/assets', allowRoles('Ketua', 'Plt Ketua', 'Sekretaris', 'Bendahara', 'root'), asyncHandler(getAssetManagementData));
 router.post('/assets', allowRoles('Sekretaris', 'root'), asyncHandler(saveAsset));
 router.post('/assets/:id/status', allowRoles('Sekretaris', 'root'), asyncHandler(updateAssetStatus));

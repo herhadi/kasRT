@@ -137,6 +137,7 @@ npm run db:indexes
 - Cloudflare Tunnel mempublikasikan backend dan WA Gateway tanpa membuka port service ke publik secara langsung.
 - `CRON_SECRET` pada Vercel dan backend harus sama.
 - Detail Docker/Cloudflare tersedia di `infra/vps/README.md`.
+- Root dapat memantau dan mengontrol pool koneksi Neon dari `/management/neon`; aksi Disconnect hanya memutus pool backend, bukan menonaktifkan project Neon.
 
 ## Migrasi Data Historis
 
