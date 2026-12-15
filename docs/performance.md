@@ -36,6 +36,6 @@ Reminder Jimpitan juga mencatat tahap `recipients_loaded`, `telegram_finished`, 
 
 Backend juga mencatat ringkasan request HTTP setiap lima menit, termasuk jumlah request, error, rata-rata, dan durasi maksimum per route. Cache dashboard mencatat hit/miss, sedangkan worker outbox mencatat setiap tick dan jumlah pekerjaan yang diproses. Ringkasan `no requests in the last 5 minutes` membantu memastikan apakah compute naik ketika aplikasi tidak menerima trafik warga.
 
-Worker outbox tidak boleh melakukan polling cepat ketika tidak ada pekerjaan. Jika database mengembalikan delay nol tetapi tidak ada job yang dapat diklaim, worker menunggu 60 detik; transaksi baru tetap dapat membangunkan worker secara event-driven.
+Worker outbox tidak boleh melakukan polling ketika tidak ada pekerjaan. Jika database mengembalikan delay nol tetapi tidak ada job yang dapat diklaim, worker berhenti menjadwalkan timer; transaksi baru tetap dapat membangunkan worker secara event-driven.
 
 Perubahan ini menurunkan query berulang saat banyak warga membuka beranda bersamaan, tanpa mengubah kontrak endpoint dashboard.

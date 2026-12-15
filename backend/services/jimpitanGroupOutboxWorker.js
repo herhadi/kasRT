@@ -13,7 +13,6 @@ import { getAppSetting } from '../models/appSettingModel.js';
 import { editWaJimpitanGroupMessage, getWaJimpitanReminderSettings, sendWaJimpitanGroupMessage } from './waLabReminderService.js';
 
 const MAX_ATTEMPTS = 12;
-const EMPTY_OUTBOX_RECHECK_MS = 60_000;
 // Node.js clamps setTimeout values above a signed 32-bit millisecond integer.
 // A monthly target can be more than 24.8 days away, so wait in safe chunks.
 const MAX_TIMEOUT_MS = 2_147_000_000;
@@ -247,12 +246,12 @@ async function tick() {
     }
     const nextDelay = await getNextJimpitanGroupNotificationDelayMs();
     const emptyReadyState = processed === 0 && nextDelay === 0;
-    if (nextDelay !== null) scheduleOutboxWake(emptyReadyState ? EMPTY_OUTBOX_RECHECK_MS : nextDelay);
+    if (nextDelay !== null && !emptyReadyState) scheduleOutboxWake(nextDelay);
     if (processed > 0 || nextDelay === null || emptyReadyState) {
       console.info('[WA JIMPITAN GROUP] outbox tick', JSON.stringify({
         processed,
         next_delay_ms: nextDelay,
-        scheduled_delay_ms: emptyReadyState ? EMPTY_OUTBOX_RECHECK_MS : nextDelay,
+        scheduled_delay_ms: emptyReadyState ? null : nextDelay,
         duration_ms: Date.now() - startedAt
       }));
     }
