@@ -728,7 +728,7 @@ export default function ManagementHomePage() {
                       />
                     </div>
                     <Button
-                      className="shrink-0 whitespace-nowrap"
+                      className="w-fit self-start shrink-0 whitespace-nowrap"
                       onClick={sendMonthlyRecapEndpoint}
                       disabled={sendingMonthlyRecap || sendingPendingGroup || sendingTodayReminder || testingReminder || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)}
                     >

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16
+
+### Diperbaiki
+- Lebar tombol Kirim Rekap Bulanan pada tampilan mobile disamakan dengan tombol aksi lainnya.
+
 ## 2026-12-14
 
 ### Diperbaiki
