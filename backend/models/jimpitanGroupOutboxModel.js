@@ -70,6 +70,23 @@ export async function getPendingJimpitanGroupNotificationSummary() {
   return result.rows[0] || { count: 0, oldest_operational_date: null, latest_created_at: null };
 }
 
+export async function requeueJimpitanGroupNotificationsSkippedForMissingJid() {
+  const result = await pool.query(`
+    UPDATE jimpitan_group_notification_outbox
+    SET status = 'PENDING',
+        attempts = 0,
+        next_attempt_at = NOW(),
+        locked_at = NULL,
+        last_error = NULL,
+        updated_at = NOW()
+    WHERE status = 'SKIPPED'
+      AND context = 'setor notification'
+      AND last_error = 'WA_JIMPITAN_GROUP_JID belum dikonfigurasi'
+    RETURNING id::text, operational_date::text
+  `);
+  return result.rows;
+}
+
 export async function requeueFailedJimpitanMonthlyCloseNotification(id) {
   const result = await pool.query(
     `UPDATE jimpitan_group_notification_outbox

@@ -51,7 +51,11 @@ import {
   updatePetugasShiftHari
 } from '../models/jimpitanModel.js';
 import { delCache, delCacheByPrefix, getCacheJson, setCacheJson } from '../services/cacheService.js';
-import { enqueueJimpitanGroupNotification, getPendingJimpitanGroupNotificationSummary } from '../models/jimpitanGroupOutboxModel.js';
+import {
+  enqueueJimpitanGroupNotification,
+  getPendingJimpitanGroupNotificationSummary,
+  requeueJimpitanGroupNotificationsSkippedForMissingJid
+} from '../models/jimpitanGroupOutboxModel.js';
 import {
   getWaJimpitanReminderSettings,
   pickRandomValidWaRecipients,
@@ -272,8 +276,15 @@ function calculateNominalSaran(saldo, hariKe) {
 
 export async function sendPendingJimpitanGroupNotification(_req, res) {
   try {
-    const summary = await getPendingJimpitanGroupNotificationSummary();
-    const pendingCount = Number(summary.count || 0);
+    let summary = await getPendingJimpitanGroupNotificationSummary();
+    let pendingCount = Number(summary.count || 0);
+    const requeued = pendingCount === 0
+      ? await requeueJimpitanGroupNotificationsSkippedForMissingJid()
+      : [];
+    if (requeued.length > 0) {
+      summary = await getPendingJimpitanGroupNotificationSummary();
+      pendingCount = Number(summary.count || 0);
+    }
     if (pendingCount === 0) {
       return res.json({
         success: true,
@@ -288,7 +299,7 @@ export async function sendPendingJimpitanGroupNotification(_req, res) {
       success: true,
       status: 'PENDING',
       data: summary,
-      message: `${pendingCount} notifikasi grup Jimpitan dibangunkan untuk diproses. Tidak membuat antrean baru.`
+      message: `${pendingCount} notifikasi grup Jimpitan dibangunkan untuk diproses${requeued.length ? `, termasuk ${requeued.length} antrean yang sebelumnya terlewati karena JID belum tersedia` : ''}. Tidak membuat antrean baru.`
     });
   } catch (error) {
     return res.status(500).json({

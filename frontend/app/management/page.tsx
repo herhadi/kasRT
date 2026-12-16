@@ -737,7 +737,6 @@ export default function ManagementHomePage() {
                 <section className="border-t border-[var(--line)] pt-3 md:col-span-2">
                   <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Notifikasi Grup Jimpitan Tertunda</p>
                   <Button
-                    variant="ghost"
                     onClick={sendPendingGroupNotificationEndpoint}
                     disabled={sendingMonthlyRecap || sendingTodayReminder || testingReminder}
                   >

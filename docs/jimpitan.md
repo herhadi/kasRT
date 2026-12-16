@@ -71,7 +71,7 @@ Status penting:
 - `UNCERTAIN`: hasil tidak diketahui; tidak boleh otomatis dikirim ulang karena dapat menyebabkan pesan ganda.
 - `SKIPPED`: dilewati sesuai kondisi worker/konfigurasi.
 
-Root/Admin Jimpitan dapat memakai `POST /jimpitan/group-notification/send-pending` dari Management untuk membangunkan antrean `PENDING` yang sudah ada. Endpoint ini tidak membuat row baru dan tidak memproses ulang `SENT` atau `UNCERTAIN`. Endpoint direct-send lama dihapus agar pengiriman grup selalu mengikuti outbox dan tidak berisiko membuat pesan duplikat.
+Root/Admin Jimpitan dapat memakai `POST /jimpitan/group-notification/send-pending` dari Management untuk membangunkan antrean `PENDING` yang sudah ada. Jika sebelumnya ada setoran berstatus `SKIPPED` hanya karena JID grup belum dikonfigurasi, endpoint ini dapat memasukkannya kembali setelah konfigurasi tersedia. Endpoint ini tidak membuat row baru dan tidak memproses ulang `SENT` atau `UNCERTAIN`. Endpoint direct-send lama dihapus agar pengiriman grup selalu mengikuti outbox dan tidak berisiko membuat pesan duplikat.
 
 State pesan grup per tanggal operasional disimpan di `jimpitan_group_message_state` untuk membantu pembaruan pesan grup.
 

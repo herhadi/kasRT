@@ -9,6 +9,7 @@
 - Memperbaiki setoran Jimpitan yang sudah membuat row outbox tetapi belum membangunkan worker; notifikasi grup sekarang dipicu langsung setelah commit.
 - Menambahkan tombol dan endpoint aman untuk membangunkan notifikasi grup Jimpitan berstatus `PENDING`, dengan keterangan terpisah dari pengiriman rekap bulanan.
 - Menghapus endpoint dan tombol direct-send lama yang dapat melewati outbox dan berisiko mengirim pesan grup duplikat.
+- Tombol notifikasi grup kini menyamakan style dengan tombol rekap bulanan dan dapat memulihkan antrean setoran yang sebelumnya `SKIPPED` khusus karena JID grup belum tersedia.
 
 ## 2026-12-10
 
