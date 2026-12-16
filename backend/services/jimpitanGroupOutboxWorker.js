@@ -292,3 +292,11 @@ export async function startJimpitanGroupOutboxWorker() {
 export function wakeJimpitanGroupOutbox() {
   scheduleOutboxWake(0, true);
 }
+
+export async function processJimpitanGroupOutboxNow() {
+  if (wakeTimer) {
+    clearTimeout(wakeTimer);
+    wakeTimer = null;
+  }
+  await tick();
+}

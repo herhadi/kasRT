@@ -13,6 +13,8 @@ import { formatTanggalIndonesia } from '@/lib/helpers';
 import { useAuth } from '@/lib/useAuth';
 import usePagination from '@/lib/hooks/usePagination';
 import PaginationControls from '@/components/pagination/PaginationControls';
+import ToastStack from '@/components/ui/ToastStack';
+import useToast from '@/lib/hooks/useToast';
 
 type CronHealthStatus = {
   job_name: string;
@@ -107,6 +109,7 @@ export default function ManagementHomePage() {
   const [testingReminder, setTestingReminder] = useState(false);
   const [sendingTodayReminder, setSendingTodayReminder] = useState(false);
   const [sendingMonthlyRecap, setSendingMonthlyRecap] = useState(false);
+  const [sendingPendingGroup, setSendingPendingGroup] = useState(false);
   const [monthlyRecapPeriod, setMonthlyRecapPeriod] = useState(() => {
     const date = new Date();
     date.setDate(1);
@@ -137,6 +140,7 @@ export default function ManagementHomePage() {
   const latestReminderLog = cronStatus?.logs?.find((log) => Boolean(log.payload?.reminder_result));
   const reminderResult = latestReminderLog?.payload?.reminder_result;
   const loginAuditPager = usePagination(loginAudits, 10);
+  const { toasts, pushToast } = useToast();
 
   useEffect(() => {
     if (!loading && !user) router.replace('/login');
@@ -273,15 +277,15 @@ export default function ManagementHomePage() {
       const payload = await apiFetch<{ success: boolean; skipped?: boolean; message?: string; total_target?: number; telegram_sent?: number; telegram_recipients?: number; wa_sent?: number; wa_recipients?: number }>('/jimpitan/send-shift-reminder/manual?manual=true', { method: 'POST' });
       const reminder = payload;
       if (reminder?.skipped) {
-        setCronTestMessage(`Reminder tidak dikirim: ${reminder.message || 'sudah pernah diproses hari ini'}.`);
+        pushToast(`Reminder tidak dikirim: ${reminder.message || 'sudah pernah diproses hari ini'}.`, 'warning');
       } else {
-        setCronTestMessage(
+        pushToast(
           `Reminder hari ini diproses. Petugas: ${reminder?.total_target ?? '-'}, Telegram: ${reminder?.telegram_sent ?? 0}/${reminder?.telegram_recipients ?? 0}, WA: ${reminder?.wa_sent ?? 0}/${reminder?.wa_recipients ?? 0}.`
         );
       }
       await loadCronStatus();
     } catch (error) {
-      setCronTestMessage(error instanceof Error ? error.message : 'Pengiriman reminder hari ini gagal');
+      pushToast(error instanceof Error ? error.message : 'Pengiriman reminder hari ini gagal', 'error');
     } finally {
       setSendingTodayReminder(false);
     }
@@ -295,28 +299,27 @@ export default function ManagementHomePage() {
         '/jimpitan/monthly-close/send-manual',
         { method: 'POST', body: JSON.stringify({ month_key: monthlyRecapPeriod }) }
       );
-      setCronTestMessage(result.message || `Permintaan rekap bulanan ${monthlyRecapPeriod} diproses.`);
+      pushToast(result.message || `Proses rekap bulanan ${monthlyRecapPeriod} selesai.`);
       await loadCronStatus();
     } catch (error) {
-      setCronTestMessage(error instanceof Error ? error.message : 'Pengiriman rekap bulanan gagal');
+      pushToast(error instanceof Error ? error.message : 'Pengiriman rekap bulanan gagal', 'error');
     } finally {
       setSendingMonthlyRecap(false);
     }
   }
 
   async function sendPendingGroupNotificationEndpoint() {
-    setSendingMonthlyRecap(true);
-    setCronTestMessage('');
+    setSendingPendingGroup(true);
     try {
       const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
         '/jimpitan/group-notification/send-pending',
         { method: 'POST' }
       );
-      setCronTestMessage(result.message || 'Antrean notifikasi grup diperiksa.');
+      pushToast(result.message || 'Proses notifikasi grup selesai.');
     } catch (error) {
-      setCronTestMessage(error instanceof Error ? error.message : 'Gagal mengirim notifikasi grup tertunda');
+      pushToast(error instanceof Error ? error.message : 'Gagal mengirim notifikasi grup tertunda', 'error');
     } finally {
-      setSendingMonthlyRecap(false);
+      setSendingPendingGroup(false);
     }
   }
 
@@ -727,9 +730,9 @@ export default function ManagementHomePage() {
                     <Button
                       className="shrink-0 whitespace-nowrap"
                       onClick={sendMonthlyRecapEndpoint}
-                      disabled={sendingMonthlyRecap || sendingTodayReminder || testingReminder || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)}
+                      disabled={sendingMonthlyRecap || sendingPendingGroup || sendingTodayReminder || testingReminder || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)}
                     >
-                      {sendingMonthlyRecap ? 'Memasukkan antrean...' : `Kirim Rekap ${monthlyRecapPeriod || 'Bulanan'}`}
+                      {sendingMonthlyRecap ? 'Memproses...' : `Kirim Rekap ${monthlyRecapPeriod || 'Bulanan'}`}
                     </Button>
                   </div>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">Untuk mengirim ulang rekap bulan yang terlewat. Jika sudah terkirim, sistem tidak mengirim duplikat; status tidak pasti perlu diperiksa di grup WhatsApp terlebih dahulu.</p>
@@ -738,9 +741,9 @@ export default function ManagementHomePage() {
                   <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Notifikasi Grup Jimpitan Tertunda</p>
                   <Button
                     onClick={sendPendingGroupNotificationEndpoint}
-                    disabled={sendingMonthlyRecap || sendingTodayReminder || testingReminder}
+                    disabled={sendingPendingGroup || sendingMonthlyRecap || sendingTodayReminder || testingReminder}
                   >
-                    {sendingMonthlyRecap ? 'Memeriksa antrean...' : 'Kirim Notifikasi Grup Tertunda'}
+                    {sendingPendingGroup ? 'Memproses...' : 'Kirim Notifikasi Grup Tertunda'}
                   </Button>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">Memproses antrean setoran Jimpitan berstatus PENDING yang sudah ada. Tombol ini tidak membuat antrean baru dan tidak mengirim ulang status SENT atau UNCERTAIN.</p>
                 </section>
@@ -803,6 +806,7 @@ export default function ManagementHomePage() {
           </Card>
         ) : null}
       </div>
+      <ToastStack toasts={toasts} />
     </main>
   );
 }

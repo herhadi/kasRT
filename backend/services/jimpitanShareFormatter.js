@@ -13,15 +13,20 @@ export function formatMonthlyJimpitanShare({ month, days = [] }) {
     year: 'numeric'
   });
 
-  const rawDayLines = days.map((row) => {
-    const date = parseRecapDate(row.tanggal);
+  const rowsByDate = new Map(days.map((row) => [String(row.tanggal || '').slice(0, 10), row]));
+  const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const rawDayLines = Array.from({ length: daysInMonth }, (_, index) => {
+    const dayNumberValue = index + 1;
+    const isoDate = `${year}-${String(monthNumber).padStart(2, '0')}-${String(dayNumberValue).padStart(2, '0')}`;
+    const row = rowsByDate.get(isoDate) || null;
+    const date = parseRecapDate(isoDate);
     const dayName = date ? date.toLocaleDateString('id-ID', { weekday: 'long' }) : '-';
-    const dayNumber = date ? date.getDate() : String(row.tanggal || '-').slice(8, 10);
-    const nominal = Number(row.total_nominal || 0).toLocaleString('id-ID');
+    const dayNumber = dayNumberValue;
+    const nominal = row ? Number(row.total_nominal || 0).toLocaleString('id-ID') : '-';
     return {
       left: `• ${dayName}, ${dayNumber}`,
       right: nominal,
-      hasPending: Boolean(row.has_pending || Number(row.total_pending || 0) > 0)
+      hasPending: Boolean(row?.has_pending || Number(row?.total_pending || 0) > 0)
     };
   });
 

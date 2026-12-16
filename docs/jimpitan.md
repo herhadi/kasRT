@@ -73,6 +73,8 @@ Status penting:
 
 Root/Admin Jimpitan dapat memakai `POST /jimpitan/group-notification/send-pending` dari Management untuk membangunkan antrean `PENDING` yang sudah ada. Jika sebelumnya ada setoran berstatus `SKIPPED` hanya karena JID grup belum dikonfigurasi, endpoint ini dapat memasukkannya kembali setelah konfigurasi tersedia. Endpoint ini tidak membuat row baru dan tidak memproses ulang `SENT` atau `UNCERTAIN`. Endpoint direct-send lama dihapus agar pengiriman grup selalu mengikuti outbox dan tidak berisiko membuat pesan duplikat.
 
+Pengiriman manual dari Management menunggu satu proses worker selesai sebelum menampilkan toast hasil, sehingga operator dapat melihat status prosesnya. Pengiriman otomatis tetap event-driven.
+
 State pesan grup per tanggal operasional disimpan di `jimpitan_group_message_state` untuk membantu pembaruan pesan grup.
 
 ## Rekap Bulanan Grup

@@ -61,7 +61,7 @@ import {
   pickRandomValidWaRecipients,
   sendWaJimpitanReminder
 } from '../services/waLabReminderService.js';
-import { wakeJimpitanGroupOutbox } from '../services/jimpitanGroupOutboxWorker.js';
+import { processJimpitanGroupOutboxNow, wakeJimpitanGroupOutbox } from '../services/jimpitanGroupOutboxWorker.js';
 
 const TARGET_BULANAN = 15000;
 const BIAYA_HARIAN = 500;
@@ -294,12 +294,12 @@ export async function sendPendingJimpitanGroupNotification(_req, res) {
       });
     }
 
-    wakeJimpitanGroupOutbox();
+    await processJimpitanGroupOutboxNow();
     return res.json({
       success: true,
       status: 'PENDING',
       data: summary,
-      message: `${pendingCount} notifikasi grup Jimpitan dibangunkan untuk diproses${requeued.length ? `, termasuk ${requeued.length} antrean yang sebelumnya terlewati karena JID belum tersedia` : ''}. Tidak membuat antrean baru.`
+      message: `${pendingCount} notifikasi grup Jimpitan selesai diproses${requeued.length ? `, termasuk ${requeued.length} antrean yang sebelumnya terlewati karena JID belum tersedia` : ''}. Tidak membuat antrean baru.`
     });
   } catch (error) {
     return res.status(500).json({

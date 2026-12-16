@@ -10,6 +10,7 @@
 - Menambahkan tombol dan endpoint aman untuk membangunkan notifikasi grup Jimpitan berstatus `PENDING`, dengan keterangan terpisah dari pengiriman rekap bulanan.
 - Menghapus endpoint dan tombol direct-send lama yang dapat melewati outbox dan berisiko mengirim pesan grup duplikat.
 - Tombol notifikasi grup kini menyamakan style dengan tombol rekap bulanan dan dapat memulihkan antrean setoran yang sebelumnya `SKIPPED` khusus karena JID grup belum tersedia.
+- Rekap grup kini menampilkan semua tanggal dalam bulan, memakai `-` untuk hari tanpa setoran. Tiga aksi manual di Management memakai toast dan menunggu proses worker selesai sebelum menampilkan hasil.
 
 ## 2026-12-10
 
