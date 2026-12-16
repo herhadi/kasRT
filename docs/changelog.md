@@ -7,6 +7,8 @@
 - Menambahkan ringkasan request backend, hit/miss cache dashboard, dan aktivitas tick outbox untuk membedakan trafik pengguna dari worker internal.
 - Memperbaiki tight loop worker outbox saat delay job terbaca nol tetapi tidak ada pekerjaan yang dapat diproses; kondisi ini sekarang tidak menjadwalkan polling ulang dan tidak membanjiri log.
 - Memperbaiki setoran Jimpitan yang sudah membuat row outbox tetapi belum membangunkan worker; notifikasi grup sekarang dipicu langsung setelah commit.
+- Menambahkan tombol dan endpoint aman untuk membangunkan notifikasi grup Jimpitan berstatus `PENDING`, dengan keterangan terpisah dari pengiriman rekap bulanan.
+- Menghapus endpoint dan tombol direct-send lama yang dapat melewati outbox dan berisiko mengirim pesan grup duplikat.
 
 ## 2026-12-10
 

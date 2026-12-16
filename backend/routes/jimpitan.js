@@ -29,7 +29,7 @@ import {
   resetBulananJimpitan,
   saveMyJimpitanRouteOrder,
   sendJimpitanShiftReminder,
-  sendJimpitanGroupNotificationManually,
+  sendPendingJimpitanGroupNotification,
   updateJimpitanMode,
   updateJimpitanExternalParticipantStatus,
   updateJimpitanMemberStatus,
@@ -47,7 +47,7 @@ router.get('/monthly-close-settings', auth, allowRoles('Admin Jimpitan', 'root')
 router.put('/monthly-close-settings', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(saveJimpitanMonthlyCloseSettings));
 router.post('/monthly-close/send-manual', auth, allowRoles('root'), asyncHandler(sendJimpitanMonthlyCloseManually));
 
-router.post('/group-notification/send-manual', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(sendJimpitanGroupNotificationManually));
+router.post('/group-notification/send-pending', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(sendPendingJimpitanGroupNotification));
 
 router.get('/cash-ledger', auth, allowRoles('Admin Jimpitan', 'Bendahara', 'Ketua', 'Sekretaris', 'root'), asyncHandler(getJimpitanCashLedger));
 router.post('/cash-expense', auth, allowRoles('Admin Jimpitan', 'root'), validateRequiredFields(['expense_date', 'amount', 'description']), asyncHandler(inputJimpitanExpense));

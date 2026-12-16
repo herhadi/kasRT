@@ -243,7 +243,6 @@ export default function JimpitanAdminPage() {
   const [monthlyCloseTime, setMonthlyCloseTime] = useState("08:00");
   const [monthlyCloseLoading, setMonthlyCloseLoading] = useState(false);
   const [monthlyCloseSaving, setMonthlyCloseSaving] = useState(false);
-  const [groupNotificationSending, setGroupNotificationSending] = useState(false);
   const [v2EntriesLoading, setV2EntriesLoading] = useState(false);
   const [v2Entries, setV2Entries] = useState<JimpitanV2Entry[]>([]);
   const [ledgerYear, setLedgerYear] = useState(() => new Date().getFullYear());
@@ -452,24 +451,6 @@ export default function JimpitanAdminPage() {
       );
     } finally {
       setMonthlyCloseSaving(false);
-    }
-  }
-
-  async function handleSendGroupNotification() {
-    setGroupNotificationSending(true);
-    try {
-      const result = await apiFetch<{ success: boolean; message?: string }>(
-        "/jimpitan/group-notification/send-manual",
-        { method: "POST" },
-      );
-      pushToast(result.message || "Notifikasi grup berhasil dikirim.", "success");
-    } catch (error) {
-      pushToast(
-        error instanceof Error ? error.message : "Gagal mengirim notifikasi grup.",
-        "error",
-      );
-    } finally {
-      setGroupNotificationSending(false);
     }
   }
 
@@ -1728,16 +1709,6 @@ export default function JimpitanAdminPage() {
             <p className="mt-3 rounded-xl bg-[var(--surface-strong)] p-3 text-xs leading-5 text-[var(--text-muted)]">
               Contoh: rekap Oktober dikirim tanggal 1 November pukul {monthlyCloseTime || "08:00"} WIB, setelah shift malam selesai pukul 08.00. Sistem mengambil transaksi Oktober yang tersimpan dan hanya membuat satu pekerjaan penutupan untuk setiap bulan.
             </p>
-            <div className="mt-4 border-t border-[var(--line)] pt-4">
-              <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Pengiriman manual</p>
-              <p className="mb-3 text-xs text-[var(--text-muted)]">Gunakan jika pengiriman otomatis perlu dijalankan secara manual.</p>
-              <Button
-                onClick={handleSendGroupNotification}
-                disabled={groupNotificationSending}
-              >
-                {groupNotificationSending ? "Mengirim..." : "Kirim Notifikasi Grup"}
-              </Button>
-            </div>
           </Card>
         ) : null}
 

@@ -58,6 +58,18 @@ export async function getJimpitanMonthlyCloseJob(monthKey) {
   return result.rows[0] || null;
 }
 
+export async function getPendingJimpitanGroupNotificationSummary() {
+  const result = await pool.query(`
+    SELECT
+      COUNT(*)::int AS count,
+      MIN(operational_date)::text AS oldest_operational_date,
+      MAX(created_at) AS latest_created_at
+    FROM jimpitan_group_notification_outbox
+    WHERE status = 'PENDING'
+  `);
+  return result.rows[0] || { count: 0, oldest_operational_date: null, latest_created_at: null };
+}
+
 export async function requeueFailedJimpitanMonthlyCloseNotification(id) {
   const result = await pool.query(
     `UPDATE jimpitan_group_notification_outbox

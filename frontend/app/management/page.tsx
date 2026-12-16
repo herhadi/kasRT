@@ -304,6 +304,22 @@ export default function ManagementHomePage() {
     }
   }
 
+  async function sendPendingGroupNotificationEndpoint() {
+    setSendingMonthlyRecap(true);
+    setCronTestMessage('');
+    try {
+      const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
+        '/jimpitan/group-notification/send-pending',
+        { method: 'POST' }
+      );
+      setCronTestMessage(result.message || 'Antrean notifikasi grup diperiksa.');
+    } catch (error) {
+      setCronTestMessage(error instanceof Error ? error.message : 'Gagal mengirim notifikasi grup tertunda');
+    } finally {
+      setSendingMonthlyRecap(false);
+    }
+  }
+
   async function testReminderEndpoint() {
     setTestingReminder(true);
     setCronTestMessage('');
@@ -717,6 +733,17 @@ export default function ManagementHomePage() {
                     </Button>
                   </div>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">Untuk mengirim ulang rekap bulan yang terlewat. Jika sudah terkirim, sistem tidak mengirim duplikat; status tidak pasti perlu diperiksa di grup WhatsApp terlebih dahulu.</p>
+                </section>
+                <section className="border-t border-[var(--line)] pt-3 md:col-span-2">
+                  <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Notifikasi Grup Jimpitan Tertunda</p>
+                  <Button
+                    variant="ghost"
+                    onClick={sendPendingGroupNotificationEndpoint}
+                    disabled={sendingMonthlyRecap || sendingTodayReminder || testingReminder}
+                  >
+                    {sendingMonthlyRecap ? 'Memeriksa antrean...' : 'Kirim Notifikasi Grup Tertunda'}
+                  </Button>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">Memproses antrean setoran Jimpitan berstatus PENDING yang sudah ada. Tombol ini tidak membuat antrean baru dan tidak mengirim ulang status SENT atau UNCERTAIN.</p>
                 </section>
               </div>
             </div>

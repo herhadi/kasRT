@@ -51,15 +51,13 @@ import {
   updatePetugasShiftHari
 } from '../models/jimpitanModel.js';
 import { delCache, delCacheByPrefix, getCacheJson, setCacheJson } from '../services/cacheService.js';
-import { enqueueJimpitanGroupNotification } from '../models/jimpitanGroupOutboxModel.js';
+import { enqueueJimpitanGroupNotification, getPendingJimpitanGroupNotificationSummary } from '../models/jimpitanGroupOutboxModel.js';
 import {
   getWaJimpitanReminderSettings,
   pickRandomValidWaRecipients,
   sendWaJimpitanReminder
 } from '../services/waLabReminderService.js';
 import { wakeJimpitanGroupOutbox } from '../services/jimpitanGroupOutboxWorker.js';
-import { formatMonthlyJimpitanShare } from '../services/jimpitanShareFormatter.js';
-import { sendWaJimpitanGroupMessage } from '../services/waLabReminderService.js';
 
 const TARGET_BULANAN = 15000;
 const BIAYA_HARIAN = 500;
@@ -272,26 +270,30 @@ function calculateNominalSaran(saldo, hariKe) {
   return Math.max(nominalSaran, 0);
 }
 
-export async function sendJimpitanGroupNotificationManually(_req, res) {
+export async function sendPendingJimpitanGroupNotification(_req, res) {
   try {
-    const operationalDate = getOperationalDate();
-    const monthKey = operationalDate.toISOString().slice(0, 7);
-    const recap = await getJimpitanDailyRecapByMonth(monthKey);
-    const message = formatMonthlyJimpitanShare({ month: monthKey, days: recap.days });
-    const result = await sendWaJimpitanGroupMessage({ text: message });
-
-    if (result?.success !== true) {
-      return res.status(502).json({
-        success: false,
-        message: result?.error || result?.reason || 'Notifikasi grup gagal dikirim.'
+    const summary = await getPendingJimpitanGroupNotificationSummary();
+    const pendingCount = Number(summary.count || 0);
+    if (pendingCount === 0) {
+      return res.json({
+        success: true,
+        status: 'EMPTY',
+        data: summary,
+        message: 'Tidak ada notifikasi grup Jimpitan yang tertunda.'
       });
     }
 
-    return res.json({ success: true, message: 'Notifikasi grup Jimpitan berhasil dikirim.' });
+    wakeJimpitanGroupOutbox();
+    return res.json({
+      success: true,
+      status: 'PENDING',
+      data: summary,
+      message: `${pendingCount} notifikasi grup Jimpitan dibangunkan untuk diproses. Tidak membuat antrean baru.`
+    });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: error instanceof Error ? error.message : 'Gagal mengirim notifikasi grup Jimpitan.'
+      message: error instanceof Error ? error.message : 'Gagal memeriksa antrean notifikasi grup Jimpitan.'
     });
   }
 }
