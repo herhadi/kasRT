@@ -59,7 +59,7 @@ Admin Jimpitan/root dapat mengajukan serah-terima kas ke Bendahara. Pengajuan ti
 
 ## Notifikasi WhatsApp Grup
 
-Notifikasi grup setelah transaksi Jimpitan disimpan melalui antrean outbox persisten agar proses kirim gateway tidak menahan respons penyimpanan transaksi. Worker bersifat event-driven: setelah transaksi masuk outbox, worker langsung dibangunkan; tidak ada polling database berkala saat antrean kosong. Saat backend mulai, worker melakukan satu kali recovery untuk antrean yang masih `PENDING`, termasuk menjadwalkan kembali retry yang masih berada pada `next_attempt_at`.
+Notifikasi grup setelah transaksi Jimpitan disimpan melalui antrean outbox persisten agar proses kirim gateway tidak menahan respons penyimpanan transaksi. Setelah transaksi yang sudah memasukkan row outbox berhasil commit, endpoint setoran langsung membangunkan worker. Worker bersifat event-driven dan tidak melakukan polling database berkala saat antrean kosong. Saat backend mulai, worker melakukan satu kali recovery untuk antrean yang masih `PENDING`, termasuk menjadwalkan kembali retry yang masih berada pada `next_attempt_at`.
 
 Tabel antrean: `jimpitan_group_notification_outbox`.
 

@@ -499,7 +499,8 @@ export async function setorJimpitan(req, res) {
       `Jumlah rumah: <b>${batch.total_rumah}</b>` +
       linkSection
     );
-    if (!batch.notification_queued) await scheduleMonthlyJimpitanGroupShare(operationalDate, 'setor notification');
+    if (batch.notification_queued) wakeJimpitanGroupOutbox();
+    else await scheduleMonthlyJimpitanGroupShare(operationalDate, 'setor notification');
 
     return res.json({
       success: true,
@@ -571,7 +572,8 @@ export async function setorJimpitanShiftTotal(req, res) {
       (note ? `\nCatatan: ${escapeTelegramHtml(note)}` : '') +
       linkSection
     );
-    if (!batch.notification_queued) await scheduleMonthlyJimpitanGroupShare(operationalDate, 'setor notification');
+    if (batch.notification_queued) wakeJimpitanGroupOutbox();
+    else await scheduleMonthlyJimpitanGroupShare(operationalDate, 'setor notification');
 
     return res.json({
       success: true,
