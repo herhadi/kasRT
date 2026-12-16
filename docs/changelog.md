@@ -4,6 +4,7 @@
 
 ### Diperbaiki
 - Lebar tombol Kirim Rekap Bulanan pada tampilan mobile disamakan dengan tombol aksi lainnya.
+- Tombol Kirim Rekap Bulanan pada desktop disejajarkan dengan bagian bawah input pilihan bulan.
 
 ## 2026-12-14
 
