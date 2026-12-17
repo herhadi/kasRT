@@ -5,6 +5,7 @@
 ### Diperbaiki
 - Lebar tombol Kirim Rekap Bulanan pada tampilan mobile disamakan dengan tombol aksi lainnya.
 - Tombol Kirim Rekap Bulanan pada desktop disejajarkan dengan bagian bawah input pilihan bulan.
+- Rekap grup bulan berjalan kembali dibatasi sampai tanggal shift operasional berjalan, bukan langsung menampilkan satu bulan penuh.
 
 ## 2026-12-14
 

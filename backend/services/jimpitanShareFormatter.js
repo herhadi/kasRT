@@ -6,6 +6,21 @@ function parseRecapDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+function getCurrentOperationalDateIso(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+  const date = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)));
+  if (Number(values.hour) < 12) date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
 export function formatMonthlyJimpitanShare({ month, days = [] }) {
   const [year, monthNumber] = String(month || '').split('-').map(Number);
   const monthLabel = new Date(year, monthNumber - 1, 1).toLocaleDateString('id-ID', {
@@ -15,7 +30,14 @@ export function formatMonthlyJimpitanShare({ month, days = [] }) {
 
   const rowsByDate = new Map(days.map((row) => [String(row.tanggal || '').slice(0, 10), row]));
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
-  const rawDayLines = Array.from({ length: daysInMonth }, (_, index) => {
+  const monthKey = `${year}-${String(monthNumber).padStart(2, '0')}`;
+  const currentOperationalDate = getCurrentOperationalDateIso();
+  const currentOperationalMonth = currentOperationalDate.slice(0, 7);
+  const lastDayToShow = currentOperationalMonth === monthKey
+    ? Math.min(daysInMonth, Number(currentOperationalDate.slice(8, 10)))
+    : monthKey < currentOperationalMonth ? daysInMonth : 0;
+  const visibleRows = days.filter((row) => String(row.tanggal || '').slice(0, 10) <= `${monthKey}-${String(lastDayToShow).padStart(2, '0')}`);
+  const rawDayLines = Array.from({ length: lastDayToShow }, (_, index) => {
     const dayNumberValue = index + 1;
     const isoDate = `${year}-${String(monthNumber).padStart(2, '0')}-${String(dayNumberValue).padStart(2, '0')}`;
     const row = rowsByDate.get(isoDate) || null;
@@ -37,7 +59,7 @@ export function formatMonthlyJimpitanShare({ month, days = [] }) {
     return `\`${codeLine}\`${line.hasPending ? ' *' : ''}`;
   });
 
-  const grandTotal = days.reduce((total, row) => total + Number(row.total_nominal || 0), 0);
+  const grandTotal = visibleRows.reduce((total, row) => total + Number(row.total_nominal || 0), 0);
   return (
     `🗓️ *REKAP JIMPITAN ${monthLabel}*\n` +
     '━━━━━━━━━━━━━━━\n' +
