@@ -23,6 +23,7 @@
 - Lebar tombol Kirim Rekap Bulanan pada tampilan mobile disamakan dengan tombol aksi lainnya.
 - Tombol Kirim Rekap Bulanan pada desktop disejajarkan dengan bagian bawah input pilihan bulan.
 - Rekap grup bulan berjalan kembali dibatasi sampai tanggal shift operasional berjalan, bukan langsung menampilkan satu bulan penuh.
+- Mencegah aksi manual notifikasi tanggal membuat antrean baru untuk tanggal yang sudah `SENT`; status gagal/dilewati kini memakai antrean lama saat retry.
 
 ## 2026-12-14
 

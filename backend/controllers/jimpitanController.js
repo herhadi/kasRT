@@ -54,6 +54,7 @@ import { delCache, delCacheByPrefix, getCacheJson, setCacheJson } from '../servi
 import {
   enqueueJimpitanGroupNotification,
   getPendingJimpitanGroupNotificationSummary,
+  requeueJimpitanGroupNotification,
   requeueJimpitanGroupNotificationsSkippedForMissingJid
 } from '../models/jimpitanGroupOutboxModel.js';
 import {
@@ -294,9 +295,19 @@ export async function sendManualJimpitanGroupNotification(req, res) {
     if (latest?.status === 'UNCERTAIN') {
       return res.status(409).json({ success: false, message: 'Status pengiriman tanggal ini belum pasti. Periksa grup WhatsApp terlebih dahulu agar tidak terjadi pesan ganda.' });
     }
+    if (latest?.status === 'SENT') {
+      return res.status(409).json({ success: false, status: 'SENT', message: 'Notifikasi tanggal ini sudah terkirim; tidak dibuat ulang agar tidak terjadi pesan ganda.' });
+    }
     if (latest?.status === 'PENDING' || latest?.status === 'PROCESSING') {
       wakeJimpitanGroupOutbox();
       return res.json({ success: true, status: latest.status, message: 'Notifikasi tanggal ini sudah berada dalam antrean dan akan diproses worker.' });
+    }
+    if (latest?.status === 'FAILED' || latest?.status === 'SKIPPED') {
+      const requeued = await requeueJimpitanGroupNotification(latest.id);
+      if (requeued) {
+        wakeJimpitanGroupOutbox();
+        return res.status(202).json({ success: true, status: 'PENDING', data: requeued, message: 'Notifikasi tanggal ini dimasukkan kembali ke antrean pengiriman.' });
+      }
     }
     const job = await enqueueJimpitanGroupNotification({ operationalDate: parsedDate, context: 'admin manual notification' });
     wakeJimpitanGroupOutbox();

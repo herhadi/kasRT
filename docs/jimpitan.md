@@ -75,6 +75,8 @@ Root/Admin Jimpitan dapat memakai `POST /jimpitan/group-notification/send-pendin
 
 Pengiriman manual dari Management menunggu satu proses worker selesai sebelum menampilkan toast hasil, sehingga operator dapat melihat status prosesnya. Pengiriman otomatis tetap event-driven.
 
+Pengiriman manual berdasarkan tanggal tidak membuat antrean baru jika tanggal tersebut sudah `SENT`; status `FAILED` atau `SKIPPED` memakai row lama untuk retry agar tidak menumpuk job dan tidak berisiko duplikat.
+
 State pesan grup per tanggal operasional disimpan di `jimpitan_group_message_state` untuk membantu pembaruan pesan grup.
 
 Rekap grup untuk bulan berjalan hanya menampilkan tanggal sampai shift operasional yang sedang berjalan; hari tanpa setoran tetap ditampilkan dengan nominal `-`. Rekap bulan yang sudah lewat menampilkan seluruh hari dalam bulan tersebut.
