@@ -276,7 +276,7 @@ function calculateNominalSaran(saldo, hariKe) {
 
 export async function sendManualJimpitanGroupNotification(req, res) {
   const operationalDate = String(req.body.operational_date || '').trim();
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(operationalDate)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(operationalDate)) {
     return res.status(400).json({ success: false, message: 'Tanggal operasional tidak valid' });
   }
   const parsedDate = new Date(`${operationalDate}T00:00:00.000Z`);
