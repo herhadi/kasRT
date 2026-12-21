@@ -750,7 +750,21 @@ export default function JimpitanAdminPage() {
     }
   }
 
-  async function handleSendV2GroupNotification(operationalDate: string) {
+  const latestV2ShiftIncome = useMemo(
+    () =>
+      v2Entries
+        .filter((entry) => entry.entry_type === "SHIFT_INCOME")
+        .reduce<JimpitanV2Entry | null>((latest, entry) => {
+          if (!latest) return entry;
+          const latestDate = String(latest.entry_date || "").slice(0, 10);
+          const entryDate = String(entry.entry_date || "").slice(0, 10);
+          return entryDate > latestDate ? entry : latest;
+        }, null),
+    [v2Entries],
+  );
+
+  async function handleSendV2GroupNotification() {
+    const operationalDate = String(latestV2ShiftIncome?.entry_date || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(operationalDate) || v2GroupNotificationSending) return;
     try {
       setV2GroupNotificationSending(true);
@@ -758,7 +772,7 @@ export default function JimpitanAdminPage() {
         "/jimpitan/group-notification/send-manual",
         { method: "POST", body: JSON.stringify({ operational_date: operationalDate }) },
       );
-      pushToast(result.message || "Notifikasi grup masuk antrean pengiriman.", "success");
+      pushToast(result.message || "Notifikasi setoran shift terbaru masuk antrean.", "success");
     } catch (error) {
       pushToast(error instanceof Error ? error.message : "Gagal mengirim notifikasi grup", "error");
     } finally {
@@ -1907,6 +1921,17 @@ export default function JimpitanAdminPage() {
           <Card
             title="Riwayat Input Jimpitan Manual"
             subtitle="Pemasukan manual dan setoran susulan kas lama yang langsung masuk Kas Jimpitan"
+            headerRight={
+              <Button
+                variant="primary"
+                onClick={handleSendV2GroupNotification}
+                disabled={!latestV2ShiftIncome || v2GroupNotificationSending}
+              >
+                {v2GroupNotificationSending
+                  ? "Mengantrekan..."
+                  : "Kirim Notifikasi Terbaru"}
+              </Button>
+            }
           >
             <div className="overflow-x-auto">
               <table className="min-w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-[var(--line)]">
@@ -1926,9 +1951,6 @@ export default function JimpitanAdminPage() {
                     </th>
                     <th className="border-b border-[var(--line)] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                       Admin
-                    </th>
-                    <th className="border-b border-[var(--line)] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                      Notifikasi
                     </th>
                   </tr>
                 </thead>
@@ -1980,19 +2002,7 @@ export default function JimpitanAdminPage() {
                         <td className="border-b border-[var(--line)] px-4 py-3 text-sm text-[var(--text-primary)]">
                           {row.created_by_name || "-"}
                         </td>
-                        <td className="border-b border-[var(--line)] px-4 py-3">
-                          {row.entry_type === "SHIFT_INCOME" ? (
-                            <Button
-                              variant="ghost"
-                              onClick={() => handleSendV2GroupNotification(String(row.entry_date || "").slice(0, 10))}
-                              disabled={v2GroupNotificationSending}
-                            >
-                              {v2GroupNotificationSending ? "Mengantrekan..." : "Kirim WA Grup"}
-                            </Button>
-                          ) : (
-                            <span className="text-xs text-[var(--text-muted)]">-</span>
-                          )}
-                        </td>
+
                       </tr>
                     ))
                   )}
