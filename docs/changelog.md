@@ -2,6 +2,11 @@
 
 ## 2026-12-21
 
+### Ditambahkan
+- Admin Jimpitan dapat mengirim notifikasi rekap WA grup segera setelah menyimpan pemasukan harian V2 manual, tanpa menunggu input petugas shift berikutnya. Pengiriman memakai outbox event-driven, membangunkan antrean aktif, dan menolak status UNCERTAIN untuk mencegah duplikasi.
+
+## 2026-12-21
+
 ### Diperbaiki
 - Menghapus polling status rekap bulanan Jimpitan setiap 2,5 detik yang menambah query berulang ke Neon. Status dibaca saat halaman/periode dibuka dan dapat diperbarui secara manual; pengiriman tetap berjalan melalui outbox worker event-driven.
 

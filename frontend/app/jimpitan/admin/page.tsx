@@ -225,6 +225,8 @@ export default function JimpitanAdminPage() {
   );
   const [v2NoteEdited, setV2NoteEdited] = useState(false);
   const [v2Loading, setV2Loading] = useState(false);
+  const [v2GroupNotificationSending, setV2GroupNotificationSending] = useState(false);
+  const [v2ManualIncomeSavedDate, setV2ManualIncomeSavedDate] = useState("");
   const [v2MonthlyPeriod, setV2MonthlyPeriod] = useState(() =>
     new Date().toISOString().slice(0, 7),
   );
@@ -755,6 +757,7 @@ export default function JimpitanAdminPage() {
       setV2Amount("");
       setV2NoteEdited(false);
       setV2Note(buildDefaultJimpitanDailyNote(v2Date));
+      setV2ManualIncomeSavedDate(v2Date);
       pushToast(
         `Pemasukan Jimpitan V2 tanggal ${v2Date} berhasil dicatat.`,
         "success",
@@ -772,6 +775,22 @@ export default function JimpitanAdminPage() {
       );
     } finally {
       setV2Loading(false);
+    }
+  }
+
+  async function handleSendV2GroupNotification() {
+    if (!v2ManualIncomeSavedDate || v2ManualIncomeSavedDate !== v2Date || v2GroupNotificationSending) return;
+    try {
+      setV2GroupNotificationSending(true);
+      const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
+        "/jimpitan/group-notification/send-manual",
+        { method: "POST", body: JSON.stringify({ operational_date: v2ManualIncomeSavedDate }) },
+      );
+      pushToast(result.message || "Notifikasi grup masuk antrean pengiriman.", "success");
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : "Gagal mengirim notifikasi grup", "error");
+    } finally {
+      setV2GroupNotificationSending(false);
     }
   }
 
@@ -1827,6 +1846,20 @@ export default function JimpitanAdminPage() {
                   >
                     {v2Loading ? "Menyimpan..." : "Simpan Pemasukan Harian"}
                   </Button>
+                  {v2ManualIncomeSavedDate === v2Date ? (
+                    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Pemasukan tanggal ini sudah tersimpan. Kirim rekap ke grup sekarang tanpa menunggu input petugas shift berikutnya.
+                      </p>
+                      <Button
+                        className="mt-2 w-full"
+                        onClick={handleSendV2GroupNotification}
+                        disabled={v2GroupNotificationSending || v2Loading}
+                      >
+                        {v2GroupNotificationSending ? "Mengantrekan notifikasi..." : "Kirim Notifikasi WA Grup"}
+                      </Button>
+                    </div>
+                  ) : null}
                 </div>
               </div>
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">

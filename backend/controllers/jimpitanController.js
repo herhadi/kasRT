@@ -274,6 +274,42 @@ function calculateNominalSaran(saldo, hariKe) {
   return Math.max(nominalSaran, 0);
 }
 
+export async function sendManualJimpitanGroupNotification(req, res) {
+  const operationalDate = String(req.body.operational_date || '').trim();
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(operationalDate)) {
+    return res.status(400).json({ success: false, message: 'Tanggal operasional tidak valid' });
+  }
+  const parsedDate = new Date(`${operationalDate}T00:00:00.000Z`);
+  if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== operationalDate) {
+    return res.status(400).json({ success: false, message: 'Tanggal operasional tidak valid' });
+  }
+  try {
+    const latestResult = await pool.query(
+      `SELECT id, status FROM jimpitan_group_notification_outbox
+       WHERE operational_date = $1::date AND context <> 'monthly-close'
+       ORDER BY id DESC LIMIT 1`,
+      [operationalDate]
+    );
+    const latest = latestResult.rows[0];
+    if (latest?.status === 'UNCERTAIN') {
+      return res.status(409).json({ success: false, message: 'Status pengiriman tanggal ini belum pasti. Periksa grup WhatsApp terlebih dahulu agar tidak terjadi pesan ganda.' });
+    }
+    if (latest?.status === 'PENDING' || latest?.status === 'PROCESSING') {
+      wakeJimpitanGroupOutbox();
+      return res.json({ success: true, status: latest.status, message: 'Notifikasi tanggal ini sudah berada dalam antrean dan akan diproses worker.' });
+    }
+    const job = await enqueueJimpitanGroupNotification({ operationalDate: parsedDate, context: 'admin manual notification' });
+    wakeJimpitanGroupOutbox();
+    return res.status(202).json({
+      success: true, status: 'PENDING',
+      data: { id: job.id, operational_date: operationalDate },
+      message: `Notifikasi rekap Jimpitan tanggal ${operationalDate} masuk antrean pengiriman grup WhatsApp.`
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error instanceof Error ? error.message : 'Gagal mengantrekan notifikasi grup Jimpitan.' });
+  }
+}
+
 export async function sendPendingJimpitanGroupNotification(_req, res) {
   try {
     let summary = await getPendingJimpitanGroupNotificationSummary();
