@@ -1983,7 +1983,6 @@ export default function JimpitanAdminPage() {
                         <td className="border-b border-[var(--line)] px-4 py-3">
                           {row.entry_type === "SHIFT_INCOME" ? (
                             <Button
-                              size="sm"
                               variant="ghost"
                               onClick={() => handleSendV2GroupNotification(String(row.entry_date || "").slice(0, 10))}
                               disabled={v2GroupNotificationSending}
