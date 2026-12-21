@@ -751,12 +751,12 @@ export default function JimpitanAdminPage() {
   }
 
   async function handleSendV2GroupNotification() {
-    if (!v2Date || v2GroupNotificationSending) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v2Date) || v2GroupNotificationSending) return;
     try {
       setV2GroupNotificationSending(true);
       const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
         "/jimpitan/group-notification/send-manual",
-        { method: "POST", body: JSON.stringify({ operational_date: v2ManualIncomeSavedDate }) },
+        { method: "POST", body: JSON.stringify({ operational_date: v2Date }) },
       );
       pushToast(result.message || "Notifikasi grup masuk antrean pengiriman.", "success");
     } catch (error) {
