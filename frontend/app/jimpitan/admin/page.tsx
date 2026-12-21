@@ -250,6 +250,7 @@ export default function JimpitanAdminPage() {
   });
   const [monthlyCloseStatus, setMonthlyCloseStatus] = useState("NOT_QUEUED");
   const [monthlyCloseSending, setMonthlyCloseSending] = useState(false);
+  const [monthlyCloseStatusRefreshing, setMonthlyCloseStatusRefreshing] = useState(false);
   const [v2EntriesLoading, setV2EntriesLoading] = useState(false);
   const [v2Entries, setV2Entries] = useState<JimpitanV2Entry[]>([]);
   const [ledgerYear, setLedgerYear] = useState(() => new Date().getFullYear());
@@ -469,6 +470,18 @@ export default function JimpitanAdminPage() {
     setMonthlyCloseStatus(result.data?.status || "NOT_QUEUED");
   }, [isAdminJimpitan, monthlyClosePeriod]);
 
+  const refreshMonthlyCloseStatus = useCallback(async () => {
+    if (monthlyCloseStatusRefreshing) return;
+    setMonthlyCloseStatusRefreshing(true);
+    try {
+      await loadMonthlyCloseStatus();
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : "Gagal memperbarui status rekap", "error");
+    } finally {
+      setMonthlyCloseStatusRefreshing(false);
+    }
+  }, [monthlyCloseStatusRefreshing, loadMonthlyCloseStatus, pushToast]);
+
   const sendMonthlyCloseManually = useCallback(async () => {
     if (monthlyCloseSending) return;
     setMonthlyCloseSending(true);
@@ -479,10 +492,9 @@ export default function JimpitanAdminPage() {
       );
       setMonthlyCloseStatus(result.status || "PENDING");
       pushToast(result.message || "Rekap masuk antrean pengiriman.", "success");
-      void loadMonthlyCloseStatus();
     } catch (error) {
       pushToast(error instanceof Error ? error.message : "Gagal mengirim rekap WhatsApp", "error");
-      void loadMonthlyCloseStatus();
+      void loadMonthlyCloseStatus().catch(() => undefined);
     } finally {
       setMonthlyCloseSending(false);
     }
@@ -505,12 +517,6 @@ export default function JimpitanAdminPage() {
   useEffect(() => {
     if (settingMode && isAdminJimpitan) void loadMonthlyCloseStatus().catch(() => undefined);
   }, [settingMode, isAdminJimpitan, loadMonthlyCloseStatus]);
-
-  useEffect(() => {
-    if (!settingMode || !isAdminJimpitan || !["PENDING", "PROCESSING"].includes(monthlyCloseStatus)) return;
-    const timer = window.setInterval(() => void loadMonthlyCloseStatus().catch(() => undefined), 2500);
-    return () => window.clearInterval(timer);
-  }, [settingMode, isAdminJimpitan, monthlyCloseStatus, loadMonthlyCloseStatus]);
 
   useEffect(() => {
     if (loading) return;
@@ -1762,8 +1768,15 @@ export default function JimpitanAdminPage() {
                   {monthlyCloseSending ? "Memproses..." : "Kirim Rekap WhatsApp"}
                 </Button>
                 <span className="text-xs font-semibold text-[var(--text-muted)]">Status: {monthlyCloseStatus}</span>
+                <Button
+                  variant="secondary"
+                  onClick={refreshMonthlyCloseStatus}
+                  disabled={monthlyCloseStatusRefreshing || monthlyCloseSending || !monthlyClosePeriod}
+                >
+                  {monthlyCloseStatusRefreshing ? "Memuat..." : "Perbarui Status"}
+                </Button>
               </div>
-              {["PENDING", "PROCESSING"].includes(monthlyCloseStatus) ? <p className="mt-2 text-xs text-[var(--text-muted)]">Sedang diproses. Status diperbarui otomatis.</p> : null}
+              {["PENDING", "PROCESSING"].includes(monthlyCloseStatus) ? <p className="mt-2 text-xs text-[var(--text-muted)]">Sedang diproses. Status tidak diperiksa otomatis untuk menghindari query berulang ke database. Tekan Perbarui Status jika ingin memeriksa hasil terbaru.</p> : null}
               {monthlyCloseStatus === "SKIPPED" || monthlyCloseStatus === "FAILED" ? <p className="mt-2 text-xs text-[var(--text-muted)]">Pengiriman belum berhasil. Periksa konfigurasi WA Gateway/JID grup, lalu coba kembali.</p> : null}
               {monthlyCloseStatus === "UNCERTAIN" ? <p className="mt-2 text-xs text-[var(--text-muted)]">Hasil pengiriman belum dapat dipastikan. Periksa grup WhatsApp sebelum melakukan tindakan lain.</p> : null}
             </div>

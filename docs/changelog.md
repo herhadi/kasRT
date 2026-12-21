@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21
+
+### Diperbaiki
+- Menghapus polling status rekap bulanan Jimpitan setiap 2,5 detik yang menambah query berulang ke Neon. Status dibaca saat halaman/periode dibuka dan dapat diperbarui secara manual; pengiriman tetap berjalan melalui outbox worker event-driven.
+
 ## 2026-12-16
 
 ### Diperbaiki
