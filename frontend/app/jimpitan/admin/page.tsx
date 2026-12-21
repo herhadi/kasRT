@@ -1828,7 +1828,7 @@ export default function JimpitanAdminPage() {
                       </p>
                       <Button
                         className="mt-2 w-full"
-                        onClick={() => handleSendV2GroupNotification(v2Date)}
+                        onClick={handleSendV2GroupNotification}
                         disabled={v2GroupNotificationSending || v2Loading}
                       >
                         {v2GroupNotificationSending ? "Mengantrekan notifikasi..." : "Kirim Notifikasi WA Grup"}
