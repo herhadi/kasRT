@@ -250,9 +250,7 @@ export default function JimpitanAdminPage() {
     date.setMonth(date.getMonth() - 1);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
   });
-  const [monthlyCloseStatus, setMonthlyCloseStatus] = useState("NOT_QUEUED");
   const [monthlyCloseSending, setMonthlyCloseSending] = useState(false);
-  const [monthlyCloseStatusRefreshing, setMonthlyCloseStatusRefreshing] = useState(false);
   const [v2EntriesLoading, setV2EntriesLoading] = useState(false);
   const [v2Entries, setV2Entries] = useState<JimpitanV2Entry[]>([]);
   const [ledgerYear, setLedgerYear] = useState(() => new Date().getFullYear());
@@ -464,26 +462,6 @@ export default function JimpitanAdminPage() {
     }
   }
 
-  const loadMonthlyCloseStatus = useCallback(async () => {
-    if (!isAdminJimpitan || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyClosePeriod)) return;
-    const result = await apiFetch<{ success: boolean; data: { status?: string } }>(
-      `/jimpitan/monthly-close/status?month_key=${encodeURIComponent(monthlyClosePeriod)}`,
-    );
-    setMonthlyCloseStatus(result.data?.status || "NOT_QUEUED");
-  }, [isAdminJimpitan, monthlyClosePeriod]);
-
-  const refreshMonthlyCloseStatus = useCallback(async () => {
-    if (monthlyCloseStatusRefreshing) return;
-    setMonthlyCloseStatusRefreshing(true);
-    try {
-      await loadMonthlyCloseStatus();
-    } catch (error) {
-      pushToast(error instanceof Error ? error.message : "Gagal memperbarui status rekap", "error");
-    } finally {
-      setMonthlyCloseStatusRefreshing(false);
-    }
-  }, [monthlyCloseStatusRefreshing, loadMonthlyCloseStatus, pushToast]);
-
   const sendMonthlyCloseManually = useCallback(async () => {
     if (monthlyCloseSending) return;
     setMonthlyCloseSending(true);
@@ -492,15 +470,13 @@ export default function JimpitanAdminPage() {
         "/jimpitan/monthly-close/send-manual",
         { method: "POST", body: JSON.stringify({ month_key: monthlyClosePeriod }) },
       );
-      setMonthlyCloseStatus(result.status || "PENDING");
       pushToast(result.message || "Rekap masuk antrean pengiriman.", "success");
     } catch (error) {
       pushToast(error instanceof Error ? error.message : "Gagal mengirim rekap WhatsApp", "error");
-      void loadMonthlyCloseStatus().catch(() => undefined);
     } finally {
       setMonthlyCloseSending(false);
     }
-  }, [monthlyCloseSending, monthlyClosePeriod, pushToast, loadMonthlyCloseStatus]);
+  }, [monthlyCloseSending, monthlyClosePeriod, pushToast]);
 
   const loadV2Entries = useCallback(async () => {
     if (!isAdminJimpitan) return;
@@ -515,10 +491,6 @@ export default function JimpitanAdminPage() {
       setV2EntriesLoading(false);
     }
   }, [isAdminJimpitan]);
-
-  useEffect(() => {
-    if (settingMode && isAdminJimpitan) void loadMonthlyCloseStatus().catch(() => undefined);
-  }, [settingMode, isAdminJimpitan, loadMonthlyCloseStatus]);
 
   useEffect(() => {
     if (loading) return;
@@ -1786,18 +1758,7 @@ export default function JimpitanAdminPage() {
                 <Button onClick={sendMonthlyCloseManually} disabled={monthlyCloseSending || !monthlyClosePeriod || ["SENT", "UNCERTAIN", "PROCESSING", "PENDING"].includes(monthlyCloseStatus)}>
                   {monthlyCloseSending ? "Memproses..." : "Kirim Rekap WhatsApp"}
                 </Button>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Status: {monthlyCloseStatus}</span>
-                <Button
-                  variant="ghost"
-                  onClick={refreshMonthlyCloseStatus}
-                  disabled={monthlyCloseStatusRefreshing || monthlyCloseSending || !monthlyClosePeriod}
-                >
-                  {monthlyCloseStatusRefreshing ? "Memuat..." : "Perbarui Status"}
-                </Button>
               </div>
-              {["PENDING", "PROCESSING"].includes(monthlyCloseStatus) ? <p className="mt-2 text-xs text-[var(--text-muted)]">Sedang diproses. Status tidak diperiksa otomatis untuk menghindari query berulang ke database. Tekan Perbarui Status jika ingin memeriksa hasil terbaru.</p> : null}
-              {monthlyCloseStatus === "SKIPPED" || monthlyCloseStatus === "FAILED" ? <p className="mt-2 text-xs text-[var(--text-muted)]">Pengiriman belum berhasil. Periksa konfigurasi WA Gateway/JID grup, lalu coba kembali.</p> : null}
-              {monthlyCloseStatus === "UNCERTAIN" ? <p className="mt-2 text-xs text-[var(--text-muted)]">Hasil pengiriman belum dapat dipastikan. Periksa grup WhatsApp sebelum melakukan tindakan lain.</p> : null}
             </div>
           </Card>
         ) : null}

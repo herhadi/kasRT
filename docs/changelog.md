@@ -2,6 +2,13 @@
 
 ## 2026-12-21
 
+### Diubah
+- Pemantauan status rekap bulanan Jimpitan dipusatkan di `/management`, pada card **Status Reminder Jimpitan**. Pemeriksaan status tetap manual agar tidak menambah polling/query berulang ke Neon.
+
+# Changelog
+
+## 2026-12-21
+
 ### Ditambahkan
 - Admin Jimpitan dapat mengirim notifikasi rekap WA grup segera setelah menyimpan pemasukan harian V2 manual, tanpa menunggu input petugas shift berikutnya. Pengiriman memakai outbox event-driven, membangunkan antrean aktif, dan menolak status UNCERTAIN untuk mencegah duplikasi.
 

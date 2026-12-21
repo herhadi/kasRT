@@ -110,6 +110,8 @@ export default function ManagementHomePage() {
   const [sendingTodayReminder, setSendingTodayReminder] = useState(false);
   const [sendingMonthlyRecap, setSendingMonthlyRecap] = useState(false);
   const [sendingPendingGroup, setSendingPendingGroup] = useState(false);
+  const [monthlyRecapStatus, setMonthlyRecapStatus] = useState('NOT_QUEUED');
+  const [refreshingMonthlyRecapStatus, setRefreshingMonthlyRecapStatus] = useState(false);
   const [monthlyRecapPeriod, setMonthlyRecapPeriod] = useState(() => {
     const date = new Date();
     date.setDate(1);
@@ -291,6 +293,21 @@ export default function ManagementHomePage() {
     }
   }
 
+  async function refreshMonthlyRecapStatus() {
+    if (refreshingMonthlyRecapStatus || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)) return;
+    setRefreshingMonthlyRecapStatus(true);
+    try {
+      const result = await apiFetch<{ success: boolean; data?: { status?: string } }>(
+        `/jimpitan/monthly-close/status?month_key=${encodeURIComponent(monthlyRecapPeriod)}`
+      );
+      setMonthlyRecapStatus(result.data?.status || 'NOT_QUEUED');
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : 'Gagal memperbarui status rekap bulanan', 'error');
+    } finally {
+      setRefreshingMonthlyRecapStatus(false);
+    }
+  }
+
   async function sendMonthlyRecapEndpoint() {
     setSendingMonthlyRecap(true);
     setCronTestMessage('');
@@ -299,7 +316,8 @@ export default function ManagementHomePage() {
         '/jimpitan/monthly-close/send-manual',
         { method: 'POST', body: JSON.stringify({ month_key: monthlyRecapPeriod }) }
       );
-      pushToast(result.message || `Proses rekap bulanan ${monthlyRecapPeriod} selesai.`);
+      setMonthlyRecapStatus(result.status || 'PENDING');
+      pushToast(result.message || `Proses rekap bulanan ${monthlyRecapPeriod} masuk antrean.`);
       await loadCronStatus();
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Pengiriman rekap bulanan gagal', 'error');
@@ -735,7 +753,17 @@ export default function ManagementHomePage() {
                       {sendingMonthlyRecap ? 'Memproses...' : `Kirim Rekap ${monthlyRecapPeriod || 'Bulanan'}`}
                     </Button>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">Untuk mengirim ulang rekap bulan yang terlewat. Jika sudah terkirim, sistem tidak mengirim duplikat; status tidak pasti perlu diperiksa di grup WhatsApp terlebih dahulu.</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-muted)]">Status rekap: {monthlyRecapStatus}</span>
+                    <Button
+                      variant="ghost"
+                      onClick={refreshMonthlyRecapStatus}
+                      disabled={refreshingMonthlyRecapStatus || sendingMonthlyRecap || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)}
+                    >
+                      {refreshingMonthlyRecapStatus ? 'Memuat...' : 'Perbarui Status'}
+                    </Button>
+                  </div>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">Status diperiksa hanya saat diminta, tanpa polling otomatis. Jika hasil UNCERTAIN, periksa grup WhatsApp sebelum tindakan berikutnya.</p>
                 </section>
                 <section className="border-t border-[var(--line)] pt-3 md:col-span-2">
                   <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Notifikasi Grup Jimpitan Tertunda</p>
