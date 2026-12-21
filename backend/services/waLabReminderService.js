@@ -183,10 +183,21 @@ export async function sendWaJimpitanReminder({ recipient, text, settings = null 
 export async function sendWaDirectMessage({ phone, text }) {
   const baseUrl = gatewayBaseUrl();
   const secret = gatewaySecret();
+  const normalizedPhone = normalizeWaPhone(phone);
   if (!baseUrl || !secret) return { success: false, error: 'WA Gateway belum dikonfigurasi' };
-  const response = await fetch(`${baseUrl}/chats/start`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-wa-lab-secret': secret }, body: JSON.stringify({ phone: normalizeWaPhone(phone), text }) });
-  const data = await response.json().catch(() => null);
-  return response.ok && data?.success === true ? { success: true } : { success: false, error: data?.message || `HTTP ${response.status}` };
+  if (!normalizedPhone) return { success: false, error: 'Nomor WA tidak valid' };
+  try {
+    const response = await fetch(`${baseUrl}/chats/start`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-wa-lab-secret': secret },
+      body: JSON.stringify({ phone: normalizedPhone, text }),
+      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
+    });
+    const data = await response.json().catch(() => null);
+    return response.ok && data?.success === true ? { success: true } : { success: false, error: data?.message || `HTTP ${response.status}` };
+  } catch (error) {
+    return { success: false, error: error.name === 'AbortError' ? 'timeout' : error.message, delivery_uncertain: error.name === 'AbortError' };
+  }
 }
 
 function isRetryableGroupSendFailure(status, message) {

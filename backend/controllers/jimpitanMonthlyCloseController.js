@@ -1,4 +1,4 @@
-import { enqueueJimpitanMonthlyCloseNotification, getJimpitanMonthlyCloseJob, requeueFailedJimpitanMonthlyCloseNotification } from '../models/jimpitanGroupOutboxModel.js';
+import { enqueueJimpitanMonthlyCloseNotification, getJimpitanMonthlyCloseJob, requeueJimpitanMonthlyCloseNotification } from '../models/jimpitanGroupOutboxModel.js';
 import { getAppSetting, upsertAppSetting } from '../models/appSettingModel.js';
 import { processJimpitanGroupOutboxNow } from '../services/jimpitanGroupOutboxWorker.js';
 
@@ -54,6 +54,13 @@ export async function saveJimpitanMonthlyCloseSettings(req, res) {
 }
 
 
+export async function getJimpitanMonthlyCloseStatus(req, res) {
+  const monthKey = String(req.query?.month_key || '').trim();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) return res.status(400).json({ success: false, message: 'Periode rekap harus berformat YYYY-MM.' });
+  const job = await getJimpitanMonthlyCloseJob(monthKey);
+  return res.json({ success: true, data: job || { month_key: monthKey, status: 'NOT_QUEUED' } });
+}
+
 export async function sendJimpitanMonthlyCloseManually(req, res) {
   const monthKey = String(req.body?.month_key || '').trim();
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
@@ -80,25 +87,28 @@ export async function sendJimpitanMonthlyCloseManually(req, res) {
     return res.status(409).json({ success: false, status: job.status, message: `Status rekap ${monthKey} ${job.status}. Tidak dikirim ulang otomatis untuk mencegah pesan ganda; periksa grup WhatsApp terlebih dahulu.` });
   }
   if (job?.status === 'PENDING') {
-    await processJimpitanGroupOutboxNow();
-    job = await getJimpitanMonthlyCloseJob(monthKey);
-    return res.json({ success: true, status: job?.status || 'PENDING', message: `Proses rekap ${monthKey} selesai dengan status ${job?.status || 'PENDING'}.` });
+    void processJimpitanGroupOutboxNow().catch((error) => console.error('[WA JIMPITAN GROUP] manual monthly-close wake failed:', error));
+    return res.status(202).json({ success: true, status: 'PENDING', message: `Rekap ${monthKey} sedang diproses.` });
   }
-  if (job?.status === 'FAILED') {
-    job = await requeueFailedJimpitanMonthlyCloseNotification(job.id);
+  if (job?.status === 'FAILED' || job?.status === 'SKIPPED') {
+    const settings = await getAppSetting('wa_jimpitan_reminder', null);
+    const baseUrl = String(process.env.WA_LAB_BASE_URL || process.env.WA_GATEWAY_BASE_URL || process.env.WA_GATEWAY_URL || '').trim();
+    const secret = String(process.env.WA_LAB_SECRET || '').trim();
+    if (!baseUrl || !secret || !String(settings?.group_jid || '').trim()) {
+      return res.status(400).json({ success: false, status: job.status, message: 'Konfigurasi WA Gateway atau JID grup belum lengkap. Lengkapi konfigurasi sebelum mencoba lagi.' });
+    }
+    job = await requeueJimpitanMonthlyCloseNotification(job.id);
     if (job) {
-      await processJimpitanGroupOutboxNow();
-      job = await getJimpitanMonthlyCloseJob(monthKey);
-      return res.json({ success: true, status: job?.status || 'PENDING', message: `Proses ulang rekap ${monthKey} selesai dengan status ${job?.status || 'PENDING'}.` });
+      void processJimpitanGroupOutboxNow().catch((error) => console.error('[WA JIMPITAN GROUP] manual monthly-close wake failed:', error));
+      return res.status(202).json({ success: true, status: 'PENDING', message: `Rekap ${monthKey} masuk antrean pengiriman.` });
     }
     job = await getJimpitanMonthlyCloseJob(monthKey);
   }
   if (!job) {
     job = await enqueueJimpitanMonthlyCloseNotification({ monthKey, operationalDate });
     if (job) {
-      await processJimpitanGroupOutboxNow();
-      job = await getJimpitanMonthlyCloseJob(monthKey);
-      return res.json({ success: true, status: job?.status || 'PENDING', message: `Proses rekap ${monthKey} selesai dengan status ${job?.status || 'PENDING'}.` });
+      void processJimpitanGroupOutboxNow().catch((error) => console.error('[WA JIMPITAN GROUP] manual monthly-close wake failed:', error));
+      return res.status(202).json({ success: true, status: 'PENDING', message: `Rekap ${monthKey} masuk antrean pengiriman.` });
     }
     job = await getJimpitanMonthlyCloseJob(monthKey);
   }

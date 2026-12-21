@@ -1,7 +1,7 @@
 import express from 'express';
 import { auth, asyncHandler, validateRequiredFields } from '../middleware/auth.js';
 import { allowRoles } from '../middleware/role.js';
-import { getJimpitanMonthlyCloseSettings, saveJimpitanMonthlyCloseSettings, sendJimpitanMonthlyCloseManually } from '../controllers/jimpitanMonthlyCloseController.js';
+import { getJimpitanMonthlyCloseSettings, getJimpitanMonthlyCloseStatus, saveJimpitanMonthlyCloseSettings, sendJimpitanMonthlyCloseManually } from '../controllers/jimpitanMonthlyCloseController.js';
 import {
   approveJimpitan,
   ajukanSetorKeBendahara,
@@ -45,6 +45,7 @@ router.get('/', asyncHandler(healthCheck));
 
 router.get('/monthly-close-settings', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(getJimpitanMonthlyCloseSettings));
 router.put('/monthly-close-settings', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(saveJimpitanMonthlyCloseSettings));
+router.get('/monthly-close/status', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(getJimpitanMonthlyCloseStatus));
 router.post('/monthly-close/send-manual', auth, allowRoles('root'), asyncHandler(sendJimpitanMonthlyCloseManually));
 
 router.post('/group-notification/send-pending', auth, allowRoles('Admin Jimpitan', 'root'), asyncHandler(sendPendingJimpitanGroupNotification));

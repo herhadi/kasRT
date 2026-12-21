@@ -87,12 +87,12 @@ export async function requeueJimpitanGroupNotificationsSkippedForMissingJid() {
   return result.rows;
 }
 
-export async function requeueFailedJimpitanMonthlyCloseNotification(id) {
+export async function requeueJimpitanMonthlyCloseNotification(id) {
   const result = await pool.query(
     `UPDATE jimpitan_group_notification_outbox
      SET status = 'PENDING', attempts = 0, next_attempt_at = NOW(), locked_at = NULL,
          last_error = NULL, updated_at = NOW()
-     WHERE id = $1 AND context = 'monthly-close' AND status = 'FAILED'
+     WHERE id = $1 AND context = 'monthly-close' AND status IN ('FAILED', 'SKIPPED')
      RETURNING id, month_key, operational_date, status`,
     [id]
   );

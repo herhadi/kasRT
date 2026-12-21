@@ -213,7 +213,11 @@ export async function requestPinReset(req, res) {
   try {
     const result = await createPinResetRequestByNoHp({ noHp });
     if (result.found && !result.alreadyPending) {
-      await sendWaDirectMessage({ phone: result.user.no_hp, text: `🔐 Permintaan Reset PIN KasRT\n\nHalo ${result.user.nama}. Balas YA untuk mengonfirmasi reset PIN ke PIN default. Balasan selain YA akan diabaikan.` }).catch((error) => console.warn('[WA PIN RESET] notification failed:', error.message));
+      void sendWaDirectMessage({ phone: result.user.no_hp, text: `🔐 Permintaan Reset PIN KasRT\n\nHalo ${result.user.nama}. Balas YA untuk mengonfirmasi reset PIN ke PIN default. Balasan selain YA akan diabaikan.` })
+        .then((notification) => {
+          if (!notification.success) console.warn('[WA PIN RESET] notification not confirmed:', notification.error || 'unknown error');
+        })
+        .catch((error) => console.warn('[WA PIN RESET] notification failed:', error.message));
     }
 
     return res.json({

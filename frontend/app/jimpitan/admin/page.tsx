@@ -243,6 +243,13 @@ export default function JimpitanAdminPage() {
   const [monthlyCloseTime, setMonthlyCloseTime] = useState("08:00");
   const [monthlyCloseLoading, setMonthlyCloseLoading] = useState(false);
   const [monthlyCloseSaving, setMonthlyCloseSaving] = useState(false);
+  const [monthlyClosePeriod, setMonthlyClosePeriod] = useState(() => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  });
+  const [monthlyCloseStatus, setMonthlyCloseStatus] = useState("NOT_QUEUED");
+  const [monthlyCloseSending, setMonthlyCloseSending] = useState(false);
   const [v2EntriesLoading, setV2EntriesLoading] = useState(false);
   const [v2Entries, setV2Entries] = useState<JimpitanV2Entry[]>([]);
   const [ledgerYear, setLedgerYear] = useState(() => new Date().getFullYear());
@@ -454,6 +461,33 @@ export default function JimpitanAdminPage() {
     }
   }
 
+  const loadMonthlyCloseStatus = useCallback(async () => {
+    if (!isAdminJimpitan || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyClosePeriod)) return;
+    const result = await apiFetch<{ success: boolean; data: { status?: string } }>(
+      `/jimpitan/monthly-close/status?month_key=${encodeURIComponent(monthlyClosePeriod)}`,
+    );
+    setMonthlyCloseStatus(result.data?.status || "NOT_QUEUED");
+  }, [isAdminJimpitan, monthlyClosePeriod]);
+
+  const sendMonthlyCloseManually = useCallback(async () => {
+    if (monthlyCloseSending) return;
+    setMonthlyCloseSending(true);
+    try {
+      const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
+        "/jimpitan/monthly-close/send-manual",
+        { method: "POST", body: JSON.stringify({ month_key: monthlyClosePeriod }) },
+      );
+      setMonthlyCloseStatus(result.status || "PENDING");
+      pushToast(result.message || "Rekap masuk antrean pengiriman.", "success");
+      void loadMonthlyCloseStatus();
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : "Gagal mengirim rekap WhatsApp", "error");
+      void loadMonthlyCloseStatus();
+    } finally {
+      setMonthlyCloseSending(false);
+    }
+  }, [monthlyCloseSending, monthlyClosePeriod, pushToast, loadMonthlyCloseStatus]);
+
   const loadV2Entries = useCallback(async () => {
     if (!isAdminJimpitan) return;
     setV2EntriesLoading(true);
@@ -467,6 +501,16 @@ export default function JimpitanAdminPage() {
       setV2EntriesLoading(false);
     }
   }, [isAdminJimpitan]);
+
+  useEffect(() => {
+    if (settingMode && isAdminJimpitan) void loadMonthlyCloseStatus().catch(() => undefined);
+  }, [settingMode, isAdminJimpitan, loadMonthlyCloseStatus]);
+
+  useEffect(() => {
+    if (!settingMode || !isAdminJimpitan || !["PENDING", "PROCESSING"].includes(monthlyCloseStatus)) return;
+    const timer = window.setInterval(() => void loadMonthlyCloseStatus().catch(() => undefined), 2500);
+    return () => window.clearInterval(timer);
+  }, [settingMode, isAdminJimpitan, monthlyCloseStatus, loadMonthlyCloseStatus]);
 
   useEffect(() => {
     if (loading) return;
@@ -1709,6 +1753,20 @@ export default function JimpitanAdminPage() {
             <p className="mt-3 rounded-xl bg-[var(--surface-strong)] p-3 text-xs leading-5 text-[var(--text-muted)]">
               Contoh: rekap Oktober dikirim tanggal 1 November pukul {monthlyCloseTime || "08:00"} WIB, setelah shift malam selesai pukul 08.00. Sistem mengambil transaksi Oktober yang tersimpan dan hanya membuat satu pekerjaan penutupan untuk setiap bulan.
             </p>
+            <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+              <p className="text-sm font-bold text-[var(--text-primary)]">Pengiriman Manual</p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">Gunakan jika pengiriman otomatis terlewat. Rekap yang sudah terkirim tidak akan dikirim ulang.</p>
+              <div className="mt-3 flex flex-wrap items-end gap-3">
+                <Input label="Periode rekap" type="month" value={monthlyClosePeriod} onChange={(event) => setMonthlyClosePeriod(event.target.value)} />
+                <Button onClick={sendMonthlyCloseManually} disabled={monthlyCloseSending || !monthlyClosePeriod || ["SENT", "UNCERTAIN", "PROCESSING", "PENDING"].includes(monthlyCloseStatus)}>
+                  {monthlyCloseSending ? "Memproses..." : "Kirim Rekap WhatsApp"}
+                </Button>
+                <span className="text-xs font-semibold text-[var(--text-muted)]">Status: {monthlyCloseStatus}</span>
+              </div>
+              {["PENDING", "PROCESSING"].includes(monthlyCloseStatus) ? <p className="mt-2 text-xs text-[var(--text-muted)]">Sedang diproses. Status diperbarui otomatis.</p> : null}
+              {monthlyCloseStatus === "SKIPPED" || monthlyCloseStatus === "FAILED" ? <p className="mt-2 text-xs text-[var(--text-muted)]">Pengiriman belum berhasil. Periksa konfigurasi WA Gateway/JID grup, lalu coba kembali.</p> : null}
+              {monthlyCloseStatus === "UNCERTAIN" ? <p className="mt-2 text-xs text-[var(--text-muted)]">Hasil pengiriman belum dapat dipastikan. Periksa grup WhatsApp sebelum melakukan tindakan lain.</p> : null}
+            </div>
           </Card>
         ) : null}
 
