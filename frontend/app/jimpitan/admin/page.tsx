@@ -1755,7 +1755,7 @@ export default function JimpitanAdminPage() {
               <p className="mt-1 text-xs text-[var(--text-muted)]">Gunakan jika pengiriman otomatis terlewat. Rekap yang sudah terkirim tidak akan dikirim ulang.</p>
               <div className="mt-3 flex flex-wrap items-end gap-3">
                 <Input label="Periode rekap" type="month" value={monthlyClosePeriod} onChange={(event) => setMonthlyClosePeriod(event.target.value)} />
-                <Button onClick={sendMonthlyCloseManually} disabled={monthlyCloseSending || !monthlyClosePeriod || ["SENT", "UNCERTAIN", "PROCESSING", "PENDING"].includes(monthlyCloseStatus)}>
+                <Button onClick={sendMonthlyCloseManually} disabled={monthlyCloseSending || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyClosePeriod)}>
                   {monthlyCloseSending ? "Memproses..." : "Kirim Rekap WhatsApp"}
                 </Button>
               </div>
