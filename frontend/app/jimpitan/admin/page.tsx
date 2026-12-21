@@ -779,7 +779,7 @@ export default function JimpitanAdminPage() {
   }
 
   async function handleSendV2GroupNotification() {
-    if (!v2ManualIncomeSavedDate || v2ManualIncomeSavedDate !== v2Date || v2GroupNotificationSending) return;
+    if (!v2Date || v2GroupNotificationSending) return;
     try {
       setV2GroupNotificationSending(true);
       const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
@@ -1846,7 +1846,7 @@ export default function JimpitanAdminPage() {
                   >
                     {v2Loading ? "Menyimpan..." : "Simpan Pemasukan Harian"}
                   </Button>
-                  {v2ManualIncomeSavedDate === v2Date ? (
+                  {(v2ManualIncomeSavedDate === v2Date || v2Entries.some((entry) => entry.entry_type === "SHIFT_INCOME" && String(entry.entry_date).slice(0, 10) === v2Date)) ? (
                     <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
                       <p className="text-xs text-[var(--text-muted)]">
                         Pemasukan tanggal ini sudah tersimpan. Kirim rekap ke grup sekarang tanpa menunggu input petugas shift berikutnya.
