@@ -750,13 +750,13 @@ export default function JimpitanAdminPage() {
     }
   }
 
-  async function handleSendV2GroupNotification() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v2Date) || v2GroupNotificationSending) return;
+  async function handleSendV2GroupNotification(operationalDate: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(operationalDate) || v2GroupNotificationSending) return;
     try {
       setV2GroupNotificationSending(true);
       const result = await apiFetch<{ success: boolean; status?: string; message?: string }>(
         "/jimpitan/group-notification/send-manual",
-        { method: "POST", body: JSON.stringify({ operational_date: v2Date }) },
+        { method: "POST", body: JSON.stringify({ operational_date: operationalDate }) },
       );
       pushToast(result.message || "Notifikasi grup masuk antrean pengiriman.", "success");
     } catch (error) {
@@ -1452,7 +1452,7 @@ export default function JimpitanAdminPage() {
                   {cashLedgerLoading ? (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={6}
                         className="px-3 py-5 text-center text-sm text-[var(--text-muted)]"
                       >
                         Memuat buku kas…
@@ -1814,7 +1814,7 @@ export default function JimpitanAdminPage() {
                       </p>
                       <Button
                         className="mt-2 w-full"
-                        onClick={handleSendV2GroupNotification}
+                        onClick={() => handleSendV2GroupNotification(v2Date)}
                         disabled={v2GroupNotificationSending || v2Loading}
                       >
                         {v2GroupNotificationSending ? "Mengantrekan notifikasi..." : "Kirim Notifikasi WA Grup"}
@@ -1927,6 +1927,9 @@ export default function JimpitanAdminPage() {
                     <th className="border-b border-[var(--line)] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                       Admin
                     </th>
+                    <th className="border-b border-[var(--line)] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                      Notifikasi
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1976,6 +1979,20 @@ export default function JimpitanAdminPage() {
                         </td>
                         <td className="border-b border-[var(--line)] px-4 py-3 text-sm text-[var(--text-primary)]">
                           {row.created_by_name || "-"}
+                        </td>
+                        <td className="border-b border-[var(--line)] px-4 py-3">
+                          {row.entry_type === "SHIFT_INCOME" ? (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleSendV2GroupNotification(String(row.entry_date || "").slice(0, 10))}
+                              disabled={v2GroupNotificationSending}
+                            >
+                              {v2GroupNotificationSending ? "Mengantrekan..." : "Kirim WA Grup"}
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-[var(--text-muted)]">-</span>
+                          )}
                         </td>
                       </tr>
                     ))
