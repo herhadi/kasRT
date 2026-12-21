@@ -294,7 +294,7 @@ export default function ManagementHomePage() {
   }
 
   async function refreshMonthlyRecapStatus() {
-    if (refreshingMonthlyRecapStatus || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)) return;
+    if (refreshingMonthlyRecapStatus || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)) return;
     setRefreshingMonthlyRecapStatus(true);
     try {
       const result = await apiFetch<{ success: boolean; data?: { status?: string } }>(
@@ -758,9 +758,9 @@ export default function ManagementHomePage() {
                     <Button
                       variant="ghost"
                       onClick={refreshMonthlyRecapStatus}
-                      disabled={refreshingMonthlyRecapStatus || sendingMonthlyRecap || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)}
+                      disabled={refreshingMonthlyRecapStatus || sendingMonthlyRecap || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthlyRecapPeriod)}
                     >
-                      {refreshingMonthlyRecapStatus ? 'Memuat...' : 'Perbarui Status'}
+                      {refreshingMonthlyRecapStatus ? 'Memeriksa...' : 'Cek Status'}
                     </Button>
                   </div>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">Status diperiksa hanya saat diminta, tanpa polling otomatis. Jika hasil UNCERTAIN, periksa grup WhatsApp sebelum tindakan berikutnya.</p>
