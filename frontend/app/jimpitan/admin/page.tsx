@@ -1788,7 +1788,7 @@ export default function JimpitanAdminPage() {
                 </Button>
                 <span className="text-xs font-semibold text-[var(--text-muted)]">Status: {monthlyCloseStatus}</span>
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   onClick={refreshMonthlyCloseStatus}
                   disabled={monthlyCloseStatusRefreshing || monthlyCloseSending || !monthlyClosePeriod}
                 >
