@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22
+
+### Diperbaiki
+- Label hari Minggu pada pemetaan tanggal Jimpitan diseragamkan menjadi **Ahad**.
+- Template reminder Telegram/WhatsApp dan rekap grup juga diseragamkan agar menampilkan **Ahad**.
+
 ## 2026-12-21
 
 ### Diubah

@@ -229,6 +229,16 @@ function getShiftDayLabel(shiftDay) {
   return labels[Number(shiftDay)] || `Hari ${shiftDay}`;
 }
 
+function formatReminderTargetLabel(date) {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }).format(date).replace(/^Minggu\b/, 'Ahad');
+}
+
 async function getShiftAccessContext(userId, roles, operationalDate) {
   const normalizedRoles = (roles || []).map((role) => String(role).trim().toLowerCase());
   const isRoot = normalizedRoles.includes('root');
@@ -1008,13 +1018,7 @@ export async function sendJimpitanShiftReminder(req, res) {
   const reminderType = testMode ? `SHIFT_2030_TEST_${Date.now()}` : 'SHIFT_2030';
   const targetLabel = testMode
     ? getShiftDayLabel(shiftDay)
-    : new Intl.DateTimeFormat('id-ID', {
-      timeZone: 'Asia/Jakarta',
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    }).format(now);
+    : formatReminderTargetLabel(now);
 
   try {
     const petugas = await listPetugasByShiftDay(shiftDay);

@@ -81,6 +81,8 @@ State pesan grup per tanggal operasional disimpan di `jimpitan_group_message_sta
 
 Rekap grup untuk bulan berjalan hanya menampilkan tanggal sampai shift operasional yang sedang berjalan; hari tanpa setoran tetap ditampilkan dengan nominal `-`. Rekap bulan yang sudah lewat menampilkan seluruh hari dalam bulan tersebut.
 
+Label hari pada template reminder Telegram/WhatsApp dan rekap grup menggunakan `Ahad`, bukan `Minggu`.
+
 ## Rekap Bulanan Grup
 
 Rekap bulanan menggunakan context `monthly-close` pada outbox dan memiliki batas unik per periode bulan. Pengaturan aktif/nonaktif dan jam kirim disimpan pada app setting `jimpitan_monthly_close` dengan default aktif pada pukul `08:00` WIB. Pengiriman otomatis hanya dibuat jika tanggal terakhir bulan tidak memiliki input petugas; jika ada input pada tanggal terakhir, monthly-close dilewati. Scheduler memakai satu timer menuju waktu kirim berikutnya dan hanya menjadwalkan periode tanggal 1–3; tidak melakukan query per menit sepanjang bulan. Penantian menuju tanggal berikutnya dipecah ke batas aman timer Node.js agar target lebih dari 24,8 hari tidak mengalami overflow menjadi timer milidetik. Jika backend mulai setelah jam kirim pada tanggal 1–3, startup recovery melakukan pemeriksaan sekali lalu langsung menjadwalkan bulan berikutnya. Jika worker mengalami gangguan koneksi database sementara, antrean dicoba kembali setelah 60 detik agar worker tidak berhenti permanen dan tidak membuat loop cepat. Scheduler hanya membaca pengaturan saat backend mulai dan setelah timer selesai, sehingga penyimpanan pengaturan tidak memicu loop reschedule. Perubahan jam atau status akan efektif setelah backend restart/redeploy berikutnya.

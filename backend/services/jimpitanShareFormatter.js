@@ -42,7 +42,9 @@ export function formatMonthlyJimpitanShare({ month, days = [] }) {
     const isoDate = `${year}-${String(monthNumber).padStart(2, '0')}-${String(dayNumberValue).padStart(2, '0')}`;
     const row = rowsByDate.get(isoDate) || null;
     const date = parseRecapDate(isoDate);
-    const dayName = date ? date.toLocaleDateString('id-ID', { weekday: 'long' }) : '-';
+    const dayName = date
+      ? date.toLocaleDateString('id-ID', { weekday: 'long' }).replace(/^Minggu\b/, 'Ahad')
+      : '-';
     const dayNumber = dayNumberValue;
     const nominal = row ? Number(row.total_nominal || 0).toLocaleString('id-ID') : '-';
     return {

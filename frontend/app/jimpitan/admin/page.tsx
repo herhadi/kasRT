@@ -157,8 +157,8 @@ function normalizeJimpitanExportDescription(value?: string | null) {
     friday: "Jumat",
     sat: "Sabtu",
     saturday: "Sabtu",
-    sun: "Minggu",
-    sunday: "Minggu",
+    sun: "Ahad",
+    sunday: "Ahad",
   };
   const months: Record<string, string> = {
     jan: "Januari",
