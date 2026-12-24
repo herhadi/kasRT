@@ -446,3 +446,6 @@ Semua perubahan penting KasRT dicatat di file ini.
 - Jimpitan: setoran yang berhasil diajukan kini dapat mengirim notifikasi otomatis ke grup RT melalui WA Gateway menggunakan `WA_JIMPITAN_GROUP_JID`.
 - Management WhatsApp: ditambahkan pilihan penerima reminder Jimpitan antara acak dengan rotasi atau semua nomor WA valid pada shift.
 - Management reminder: label statistik WA diperjelas sebagai konfirmasi API gateway, bukan status centang/keterbacaan pesan di perangkat penerima.
+# 2026-12-24
+
+- Perbaiki pengiriman ulang reminder Jimpitan manual: hanya penerima yang gagal pasti pada pengiriman terakhir yang dicoba kembali, sedangkan penerima berhasil dan status `uncertain` tidak digandakan.

@@ -25,6 +25,7 @@ import {
   getApprovedBatchRecapByMonth,
   getEffectiveJimpitanMode,
   getJimpitanV2InputStatus,
+  getLatestJimpitanReminderLogForDate,
   getJimpitanModeHistory,
   getJimpitanRouteOrder,
   getUserJimpitanShiftHari,
@@ -59,6 +60,7 @@ import {
 } from '../models/jimpitanGroupOutboxModel.js';
 import {
   getWaJimpitanReminderSettings,
+  normalizeWaPhone,
   pickRandomValidWaRecipients,
   sendWaJimpitanReminder
 } from '../services/waLabReminderService.js';
@@ -1015,22 +1017,57 @@ export async function sendJimpitanShiftReminder(req, res) {
     return res.status(500).json({ success: false, message: 'Gagal membaca hari operasional WIB' });
   }
   const reminderDate = jakartaTime.dateIso;
-  const reminderType = testMode ? `SHIFT_2030_TEST_${Date.now()}` : 'SHIFT_2030';
+  const reminderType = testMode
+    ? `SHIFT_2030_TEST_${Date.now()}`
+    : manualMode
+      ? `SHIFT_2030_MANUAL_${Date.now()}`
+      : 'SHIFT_2030';
   const targetLabel = testMode
     ? getShiftDayLabel(shiftDay)
     : formatReminderTargetLabel(now);
 
   try {
     const petugas = await listPetugasByShiftDay(shiftDay);
-    const telegramRecipients = petugas.filter((row) => String(row.telegram_chat_id || '').trim() !== '');
+    const previousReminder = manualMode && !testMode
+      ? await getLatestJimpitanReminderLogForDate(reminderDate)
+      : null;
+    const previousTelegramErrors = Array.isArray(previousReminder?.telegram_errors)
+      ? previousReminder.telegram_errors
+      : [];
+    const previousWaErrors = Array.isArray(previousReminder?.wa_errors)
+      ? previousReminder.wa_errors
+      : [];
+    const retryTelegramNames = new Set(
+      previousTelegramErrors
+        .filter((item) => item?.message && item?.nama)
+        .map((item) => String(item.nama).trim())
+    );
+    const retryWaPhones = new Set(
+      previousWaErrors
+        .filter((item) => item?.status === 'failed')
+        .map((item) => normalizeWaPhone(item?.no_hp))
+        .filter(Boolean)
+    );
+    const hasRetrySource = Boolean(previousReminder);
+    let telegramRecipients = petugas.filter((row) => String(row.telegram_chat_id || '').trim() !== '');
+    if (hasRetrySource) {
+      telegramRecipients = telegramRecipients.filter((row) => retryTelegramNames.has(String(row.nama || '').trim()));
+    }
     // Each petugas receives the reminder through one channel only: Telegram when linked, WA otherwise.
-    const waFallbackCandidates = petugas.filter((row) => String(row.telegram_chat_id || '').trim() === '');
+    let waFallbackCandidates = petugas.filter((row) => String(row.telegram_chat_id || '').trim() === '');
+    if (hasRetrySource) {
+      waFallbackCandidates = waFallbackCandidates.filter((row) => retryWaPhones.has(normalizeWaPhone(row.no_hp)));
+    }
     const waSettings = await getWaJimpitanReminderSettings();
     const waEnabled = waSettings.enabled;
     const waMaxRecipients = waSettings.max_recipients;
     const waSelectionMode = waSettings.selection_mode;
     const waRecipientRows = waEnabled
-      ? await pickRandomValidWaRecipients(waFallbackCandidates, waSelectionMode === 'all' ? waFallbackCandidates.length : waMaxRecipients, waSelectionMode === 'all' ? null : listUnsentJimpitanWaPhones)
+      ? await pickRandomValidWaRecipients(
+        waFallbackCandidates,
+        hasRetrySource ? waFallbackCandidates.length : (waSelectionMode === 'all' ? waFallbackCandidates.length : waMaxRecipients),
+        hasRetrySource || waSelectionMode === 'all' ? null : listUnsentJimpitanWaPhones
+      )
       : [];
     const waRecipients = waRecipientRows.length;
     const totalRecipients = telegramRecipients.length + waRecipients;
@@ -1042,6 +1079,23 @@ export async function sendJimpitanShiftReminder(req, res) {
       test_mode: testMode,
       manual_mode: manualMode
     });
+
+    if (manualMode && hasRetrySource && totalRecipients === 0) {
+      const uncertainCount = previousReminder?.wa_uncertain || 0;
+      const message = uncertainCount > 0
+        ? `Tidak ada kegagalan pasti yang aman untuk diulang. ${uncertainCount} pesan WA berstatus belum terkonfirmasi dan perlu diperiksa manual.`
+        : 'Tidak ada penerima yang gagal pada pengiriman terakhir untuk dikirim ulang.';
+      logReminder('skipped_no_retry_target', { shift_day: shiftDay, uncertain: uncertainCount });
+      return res.json({
+        success: true,
+        skipped: true,
+        message,
+        shift_day: shiftDay,
+        total_recipients: 0,
+        retry: true,
+        previous_reminder_type: previousReminder?.reminder_type || null
+      });
+    }
     const lock = await lockDailyJimpitanReminder(reminderDate, reminderType, totalRecipients);
 
     if (!lock) {

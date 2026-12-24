@@ -105,6 +105,8 @@ Reminder menggunakan zona waktu operasional Asia/Jakarta. Tanggal operasional me
 
 Telegram dan WhatsApp adalah kanal terpisah. Pengaturan WA reminder/grup dikelola dari Management, sedangkan gateway WA berjalan sebagai service terpisah. Status timeout yang belum terkonfirmasi tidak sama dengan gagal pasti dan tidak boleh otomatis di-retry jika ada risiko pesan ganda.
 
+Tombol **Kirim Reminder Hari Ini** adalah retry operator. Jika reminder hari ini sudah tercatat tetapi sebagian pengiriman gagal, sistem hanya mengirim ulang penerima yang berstatus `failed` pada hasil pengiriman terakhir; penerima yang sudah berhasil tidak dikirimi ulang. Pesan berstatus `uncertain` tidak diulang karena bisa saja sebenarnya sudah diterima. Jika tidak ada kegagalan pasti, tombol menampilkan status bahwa tidak ada target aman untuk diulang.
+
 Jangan menuliskan jadwal cron yang dianggap permanen di dokumentasi tanpa memeriksa scheduler yang benar-benar aktif di deployment. File `frontend/vercel.json` saat ini hanya berisi pengaturan region, bukan jadwal cron.
 
 ## Endpoint Operasional Lain

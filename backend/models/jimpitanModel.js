@@ -1277,6 +1277,24 @@ export async function listLatestJimpitanReminderLogs(limit = 20) {
   return result.rows;
 }
 
+export async function getLatestJimpitanReminderLogForDate(reminderDate) {
+  await ensureJimpitanReminderLogTable();
+  const result = await pool.query(
+    `SELECT
+       id::text, reminder_date, reminder_type, sent_at,
+       total_target, total_recipients,
+       telegram_recipients, telegram_sent, telegram_failed, telegram_errors,
+       wa_provider, wa_recipients, wa_sent, wa_failed, wa_uncertain, wa_target, wa_errors
+     FROM jimpitan_reminder_logs
+     WHERE reminder_date = $1::date
+       AND (reminder_type = 'SHIFT_2030' OR reminder_type LIKE 'SHIFT_2030_MANUAL_%')
+     ORDER BY sent_at DESC
+     LIMIT 1`,
+    [reminderDate]
+  );
+  return result.rows[0] || null;
+}
+
 export async function updatePetugasShiftHari({ userId, shiftHari, alias = null }) {
   await ensureJimpitanScheduleColumns();
 
