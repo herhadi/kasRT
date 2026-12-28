@@ -13,6 +13,7 @@ KasRT adalah aplikasi kas RT berbasis:
 - Backend memakai JWT untuk endpoint sensitif.
 - Integrasi Telegram dan WA Gateway untuk notifikasi sesuai pengaturan Management.
 - Cache Redis dedicated VPS dipakai untuk endpoint baca berat; aplikasi tetap fallback ke PostgreSQL jika Redis tidak tersedia.
+- Antrean notifikasi Jimpitan bukan BullMQ: memakai outbox PostgreSQL dan worker Node.js internal. Redis hanya cache.
 
 ## Dokumentasi
 

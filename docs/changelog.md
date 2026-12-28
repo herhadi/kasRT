@@ -449,3 +449,7 @@ Semua perubahan penting KasRT dicatat di file ini.
 # 2026-12-24
 
 - Perbaiki pengiriman ulang reminder Jimpitan manual: hanya penerima yang gagal pasti pada pengiriman terakhir yang dicoba kembali, sedangkan penerima berhasil dan status `uncertain` tidak digandakan.
+
+# 2026-12-28
+
+- Dokumentasi memperjelas bahwa KasRT tidak menggunakan BullMQ; antrean notifikasi Jimpitan memakai outbox PostgreSQL dan worker Node.js, sedangkan Redis hanya digunakan sebagai cache.

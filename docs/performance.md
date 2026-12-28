@@ -22,6 +22,10 @@ Deployment VPS memakai service `kasrt-redis` dedicated di Docker Compose. Redis 
 
 Backend VPS dipaksa menggunakan `redis://kasrt-redis:6379/0` melalui konfigurasi Compose. Redis Eduflow dan Redis managed tidak dipakai bersama untuk mencegah benturan key serta ketergantungan jaringan eksternal.
 
+## Model antrean pekerjaan
+
+KasRT saat ini tidak menggunakan BullMQ. Dependensi `redis` pada backend adalah client Redis untuk cache, bukan broker job. Pengiriman notifikasi WA grup Jimpitan menggunakan outbox persisten PostgreSQL (`jimpitan_group_notification_outbox`) dan worker Node.js internal. Worker memakai transaksi PostgreSQL untuk claim pekerjaan, status `PENDING/PROCESSING/SENT/FAILED/UNCERTAIN/SKIPPED`, serta timer event-driven untuk retry. Redis down tidak menghapus atau menghentikan data antrean; cache saja yang dilewati.
+
 Script deployment menyalakan `kasrt-redis` dan menunggu status `healthy` sebelum membuat ulang backend. Flag `--no-deps` tetap dipakai untuk backend agar service WA Gateway tidak ikut direstart.
 
 ## Pool PostgreSQL

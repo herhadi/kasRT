@@ -63,6 +63,8 @@ Notifikasi grup setelah transaksi Jimpitan disimpan melalui antrean outbox persi
 
 Tabel antrean: `jimpitan_group_notification_outbox`.
 
+Implementasi antrean ini bukan BullMQ. KasRT memakai outbox persisten di PostgreSQL/Neon dan worker Node.js internal (`jimpitanGroupOutboxWorker.js`). Redis tidak menjadi broker antrean; Redis hanya dipakai sebagai cache opsional. Worker mengklaim pekerjaan dengan transaksi PostgreSQL dan `FOR UPDATE SKIP LOCKED`, lalu dibangunkan oleh transaksi baru atau timer retry. Karena itu tidak ada BullMQ queue, BullMQ worker, maupun dependensi `bullmq` di backend.
+
 Status penting:
 - `PENDING`: menunggu worker.
 - `PROCESSING`: sedang diproses.
