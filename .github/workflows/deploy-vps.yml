@@ -84,7 +84,8 @@ jobs:
           docker compose -f docker-compose.vps.yml up --detach --no-deps --force-recreate kasrt-wa-lab
 
           for attempt in {1..30}; do
-            if curl --fail --silent --show-error http://127.0.0.1:3010/health >/dev/null; then
+            WA_HEALTH="$(curl --fail --silent --show-error http://127.0.0.1:3010/health 2>/dev/null || true)"
+            if node -e 'try { const data = JSON.parse(process.argv[1]); process.exit(data.status === "connected" && data.connected === true ? 0 : 1); } catch { process.exit(1); }' "$WA_HEALTH" 2>/dev/null; then
               echo "Deploy WA Gateway berhasil."
               docker compose -f docker-compose.vps.yml ps kasrt-wa-lab
               exit 0

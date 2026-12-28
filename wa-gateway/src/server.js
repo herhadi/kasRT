@@ -33,7 +33,16 @@ function requireSecret(req, res, next) {
 }
 
 app.get('/health', (_req, res) => {
-  res.json({ success: true, service: 'kasrt-wa-gateway-lab' });
+  const session = getStatus();
+  res.json({
+    success: true,
+    service: 'kasrt-wa-gateway-lab',
+    status: session.state,
+    connected: session.connected,
+    has_qr: session.has_qr,
+    linked_number: session.linked_number,
+    last_disconnect_reason: session.last_disconnect_reason
+  });
 });
 
 app.get('/', (_req, res) => {

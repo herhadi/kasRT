@@ -36,6 +36,7 @@ require_command git
 require_command docker
 require_command curl
 require_command flock
+require_command node
 
 cd "$PROJECT_DIR"
 
@@ -118,7 +119,8 @@ if ! docker compose -f "$COMPOSE_FILE" ps --status running --services | grep -Fx
 fi
 
 for attempt in {1..30}; do
-  if curl --fail --silent --show-error http://127.0.0.1:3005/ >/dev/null; then
+  BACKEND_HEALTH="$(curl --fail --silent --show-error http://127.0.0.1:3005/health 2>/dev/null || true)"
+  if node -e 'try { const data = JSON.parse(process.argv[1]); process.exit(data?.status === "ok" ? 0 : 1); } catch { process.exit(1); }' "$BACKEND_HEALTH" 2>/dev/null; then
     # Bersihkan image lama yang tidak terpakai
     echo "🧹 Membersihkan image Docker yang tidak terpakai..."
     docker image prune -f -a --filter "until=24h"

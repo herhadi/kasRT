@@ -131,6 +131,10 @@ app.get('/', (_req, res) => {
   });
 });
 
+app.get('/health', (_req, res) => {
+  res.json({ success: true, service: 'kasrt-backend', status: 'ok' });
+});
+
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({
