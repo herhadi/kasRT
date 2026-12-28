@@ -455,3 +455,4 @@ Semua perubahan penting KasRT dicatat di file ini.
 - Dokumentasi memperjelas bahwa KasRT tidak menggunakan BullMQ; antrean notifikasi Jimpitan memakai outbox PostgreSQL dan worker Node.js, sedangkan Redis hanya digunakan sebagai cache.
 - Health check WA Gateway kini mengembalikan status session aktual dan workflow deploy menunggu status `connected`; endpoint `/health` backend juga dipakai untuk validasi deploy.
 - Dokumentasi menegaskan WA Gateway menggunakan Baileys tanpa Chromium.
+- Dokumentasi menegaskan session Baileys disimpan di bind mount `wa-gateway/auth` sehingga aman saat container di-recreate.

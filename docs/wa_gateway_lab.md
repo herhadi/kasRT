@@ -152,6 +152,18 @@ Endpoint `/health` mengembalikan liveness service sekaligus status session Whats
 
 WA Gateway tidak memakai Chromium, Puppeteer, atau Playwright. Gateway menggunakan Baileys melalui koneksi protokol WhatsApp/WebSocket. Nilai `browser: ['KasRT WA Lab', 'Chrome', '1.0']` di konfigurasi Baileys hanya metadata identitas perangkat yang dilaporkan ke WhatsApp, bukan proses browser yang dijalankan di container.
 
+### Persistensi session Baileys
+
+Session Baileys disimpan secara persisten pada bind mount Docker:
+
+- host VPS: `/srv/kasrt/app/wa-gateway/auth`
+- di container: `/app/auth`
+- konfigurasi: `WA_AUTH_DIR=./auth`
+
+`useMultiFileAuthState` menyimpan `creds.json` dan key session di folder tersebut. Karena workflow memakai `docker compose up --force-recreate` tanpa menghapus bind mount, recreate atau rebuild container tidak meminta scan QR ulang selama folder host tidak dihapus dan nomor WhatsApp masih tertaut. Folder `/app/data` juga dipasang ke host untuk state lokal, termasuk state anti-ban.
+
+Jangan menjalankan `docker compose down -v` sebagai cara rutin untuk deploy; walaupun bind mount tidak dikelola sebagai anonymous volume, penghapusan folder `wa-gateway/auth` atau operasi full reset session memang akan menghapus kredensial dan memerlukan scan QR baru.
+
 ### Status
 
 ```bash

@@ -16,6 +16,7 @@ KasRT adalah aplikasi kas RT berbasis:
 - Antrean notifikasi Jimpitan bukan BullMQ: memakai outbox PostgreSQL dan worker Node.js internal. Redis hanya cache.
 - Health check backend tersedia di `/health`; health check WA Gateway juga melaporkan status session (`connected`, `connecting`, atau `closed`), dan deploy VPS memvalidasi status tersebut.
 - WA Gateway menggunakan Baileys, bukan Chromium/Puppeteer/Playwright.
+- Session Baileys persisten di bind mount `/srv/kasrt/app/wa-gateway/auth:/app/auth`; recreate container tidak menghapus session selama folder host tidak dihapus.
 
 ## Dokumentasi
 
