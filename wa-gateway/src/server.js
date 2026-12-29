@@ -105,7 +105,8 @@ app.post('/send-test', requireSecret, sendHandler((req) =>
   sendTestMessage({
       phone: req.body?.phone,
       text: req.body?.text,
-      dailyUniqueLimit: req.body?.daily_unique_limit
+      dailyUniqueLimit: req.body?.daily_unique_limit,
+      interactive: req.body?.interactive === true
   })
 ));
 
@@ -119,7 +120,8 @@ app.post('/chats/start', requireSecret, sendHandler((req) =>
       phone: req.body?.phone,
       name: req.body?.name,
       text: req.body?.text,
-      dailyUniqueLimit: req.body?.daily_unique_limit
+      dailyUniqueLimit: req.body?.daily_unique_limit,
+      interactive: req.body?.interactive === true
   })
 ));
 

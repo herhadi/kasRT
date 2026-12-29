@@ -147,16 +147,16 @@ function validateMessageText(text) {
   return messageText;
 }
 
-async function prepareHumanSend(jid, text) {
+async function prepareHumanSend(jid, text, { interactive = false } = {}) {
   const resolvedJid = await resolveSendJid(jid);
-  await simulateTyping(resolvedJid, text);
+  if (!interactive) await simulateTyping(resolvedJid, text);
   return resolvedJid;
 }
 
-async function sendTextMessage(jid, text) {
+async function sendTextMessage(jid, text, { interactive = false } = {}) {
   const messageText = validateMessageText(text);
-  const linkPreview = await buildLinkPreview(messageText);
-  const resolvedJid = await prepareHumanSend(jid, messageText);
+  const linkPreview = interactive ? null : await buildLinkPreview(messageText);
+  const resolvedJid = await prepareHumanSend(jid, messageText, { interactive });
   const content = linkPreview ? { text: messageText, linkPreview } : { text: messageText };
   const result = await sendProtectedMessage(jid, content, { resolvedJid });
   return { messageText, result, linkPreview };
@@ -672,14 +672,14 @@ export async function listParticipatingGroups() {
   })).sort((left, right) => left.name.localeCompare(right.name, 'id'));
 }
 
-export async function sendTestMessage({ phone, text, dailyUniqueLimit }) {
+export async function sendTestMessage({ phone, text, dailyUniqueLimit, interactive = false }) {
   assertConnected();
 
   const normalizedPhone = normalizePhone(phone);
   const messageText = validateMessageText(text);
   await assertCanSend(normalizedPhone, dailyUniqueLimit);
   const jid = jidFromPhone(normalizedPhone);
-  const { result, linkPreview } = await sendTextMessage(jid, messageText);
+  const { result, linkPreview } = await sendTextMessage(jid, messageText, { interactive });
   const usage = await recordSend(normalizedPhone);
   await upsertChat({ jid, name: normalizedPhone });
   await appendChatMessage({
@@ -728,7 +728,7 @@ export async function sendChatReply({ jid, text }) {
   };
 }
 
-export async function startChatMessage({ phone, name, text, dailyUniqueLimit }) {
+export async function startChatMessage({ phone, name, text, dailyUniqueLimit, interactive = false }) {
   assertConnected();
 
   const normalizedPhone = normalizePhone(phone);
@@ -736,7 +736,7 @@ export async function startChatMessage({ phone, name, text, dailyUniqueLimit }) 
   const messageText = validateMessageText(text);
   await assertCanSend(normalizedPhone, dailyUniqueLimit);
   await upsertChat({ jid, name: name || normalizedPhone });
-  const { result, linkPreview } = await sendTextMessage(jid, messageText);
+  const { result, linkPreview } = await sendTextMessage(jid, messageText, { interactive });
   await recordSend(normalizedPhone);
   await appendChatMessage({
     jid,

@@ -180,7 +180,7 @@ export async function sendWaJimpitanReminder({ recipient, text, settings = null 
   }
 }
 
-export async function sendWaDirectMessage({ phone, text }) {
+export async function sendWaDirectMessage({ phone, text, interactive = false }) {
   const baseUrl = gatewayBaseUrl();
   const secret = gatewaySecret();
   const normalizedPhone = normalizeWaPhone(phone);
@@ -190,7 +190,7 @@ export async function sendWaDirectMessage({ phone, text }) {
     const response = await fetch(`${baseUrl}/chats/start`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-wa-lab-secret': secret },
-      body: JSON.stringify({ phone: normalizedPhone, text }),
+      body: JSON.stringify({ phone: normalizedPhone, text, interactive: interactive === true }),
       signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
     });
     const data = await response.json().catch(() => null);

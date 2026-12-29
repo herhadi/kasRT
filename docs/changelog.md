@@ -456,3 +456,4 @@ Semua perubahan penting KasRT dicatat di file ini.
 - Health check WA Gateway kini mengembalikan status session aktual dan workflow deploy menunggu status `connected`; endpoint `/health` backend juga dipakai untuk validasi deploy.
 - Dokumentasi menegaskan WA Gateway menggunakan Baileys tanpa Chromium.
 - Dokumentasi menegaskan session Baileys disimpan di bind mount `wa-gateway/auth` sehingga aman saat container di-recreate.
+- Reset PIN WhatsApp memakai mode interaktif yang mengurangi overhead simulasi mengetik/link-preview tanpa melewati rate limiter anti-ban.

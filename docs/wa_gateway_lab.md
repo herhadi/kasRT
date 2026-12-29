@@ -152,6 +152,8 @@ Endpoint `/health` mengembalikan liveness service sekaligus status session Whats
 
 WA Gateway tidak memakai Chromium, Puppeteer, atau Playwright. Gateway menggunakan Baileys melalui koneksi protokol WhatsApp/WebSocket. Nilai `browser: ['KasRT WA Lab', 'Chrome', '1.0']` di konfigurasi Baileys hanya metadata identitas perangkat yang dilaporkan ke WhatsApp, bukan proses browser yang dijalankan di container.
 
+Reset PIN memakai mode pengiriman `interactive`. Mode ini hanya melewati simulasi mengetik dan pembuatan link-preview agar balasan dua arah lebih cepat; rate limiter dan perlindungan anti-ban tetap aktif. Mode ini tidak dipakai untuk reminder, broadcast, atau notifikasi grup.
+
 ### Persistensi session Baileys
 
 Session Baileys disimpan secara persisten pada bind mount Docker:

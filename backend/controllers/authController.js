@@ -213,7 +213,7 @@ export async function requestPinReset(req, res) {
   try {
     const result = await createPinResetRequestByNoHp({ noHp });
     if (result.found && !result.alreadyPending) {
-      void sendWaDirectMessage({ phone: result.user.no_hp, text: `🔐 Permintaan Reset PIN KasRT\n\nHalo ${result.user.nama}. Balas YA untuk mengonfirmasi reset PIN ke PIN default. Balasan selain YA akan diabaikan.` })
+      void sendWaDirectMessage({ phone: result.user.no_hp, text: `🔐 Permintaan Reset PIN KasRT\n\nHalo ${result.user.nama}. Balas YA untuk mengonfirmasi reset PIN ke PIN default. Balasan selain YA akan diabaikan.`, interactive: true })
         .then((notification) => {
           if (!notification.success) console.warn('[WA PIN RESET] notification not confirmed:', notification.error || 'unknown error');
         })
@@ -239,7 +239,7 @@ export async function confirmPinResetFromWhatsApp(req, res) {
   }
   const user = await confirmPinResetByPhone({ noHp: phone });
   if (!user) return res.json({ success: true, ignored: true, reason: 'no_pending_request', phone });
-  const notification = await sendWaDirectMessage({ phone: user.no_hp, text: buildPinResetConfirmationMessage(user.nama) });
+  const notification = await sendWaDirectMessage({ phone: user.no_hp, text: buildPinResetConfirmationMessage(user.nama), interactive: true });
   return res.json({
     success: true,
     confirmed: true,

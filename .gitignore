@@ -55,6 +55,8 @@ pnpm-debug.log*
 # =========================
 .vscode/
 .idea/
+snapgent-extension/
+snapgent_extension/
 *.swp
 *.swo
 
