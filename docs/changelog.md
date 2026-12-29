@@ -457,3 +457,4 @@ Semua perubahan penting KasRT dicatat di file ini.
 - Dokumentasi menegaskan WA Gateway menggunakan Baileys tanpa Chromium.
 - Dokumentasi menegaskan session Baileys disimpan di bind mount `wa-gateway/auth` sehingga aman saat container di-recreate.
 - Reset PIN WhatsApp memakai mode interaktif yang mengurangi overhead simulasi mengetik/link-preview tanpa melewati rate limiter anti-ban.
+- Status reset admin diperjelas menjadi `whatsapp_notification_started`; sistem tidak lagi menyebut fire-and-forget sebagai antrean persisten. Timeout pengiriman interaktif dibatasi 30 detik.

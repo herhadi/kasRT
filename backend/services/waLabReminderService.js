@@ -3,6 +3,7 @@ import { getAppSetting } from '../models/appSettingModel.js';
 // WA Lab may intentionally defer sends until its anti-ban rate window opens (up to ~60s).
 // Keep the HTTP request alive long enough to receive the actual send result.
 const DEFAULT_TIMEOUT_MS = 120_000;
+const INTERACTIVE_TIMEOUT_MS = 30_000;
 const DEFAULT_WA_JIMPITAN_SETTINGS = Object.freeze({
   enabled: false,
   max_recipients: 1,
@@ -191,7 +192,7 @@ export async function sendWaDirectMessage({ phone, text, interactive = false }) 
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-wa-lab-secret': secret },
       body: JSON.stringify({ phone: normalizedPhone, text, interactive: interactive === true }),
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
+      signal: AbortSignal.timeout(interactive ? INTERACTIVE_TIMEOUT_MS : DEFAULT_TIMEOUT_MS)
     });
     const data = await response.json().catch(() => null);
     return response.ok && data?.success === true ? { success: true } : { success: false, error: data?.message || `HTTP ${response.status}` };

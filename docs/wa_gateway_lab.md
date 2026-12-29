@@ -154,6 +154,8 @@ WA Gateway tidak memakai Chromium, Puppeteer, atau Playwright. Gateway menggunak
 
 Reset PIN memakai mode pengiriman `interactive`. Mode ini hanya melewati simulasi mengetik dan pembuatan link-preview agar balasan dua arah lebih cepat; rate limiter dan perlindungan anti-ban tetap aktif. Mode ini tidak dipakai untuk reminder, broadcast, atau notifikasi grup.
 
+Pemrosesan tombol reset PIN admin menggunakan fire-and-forget agar respons UI cepat. Field `whatsapp_notification_started` berarti proses pengiriman sudah dimulai, bukan jaminan pesan sudah diterima dan bukan antrean persisten. Kegagalan dicatat di log backend. Balasan `YA` dari WhatsApp tetap menunggu hasil pengiriman konfirmasi, dengan timeout jalur interaktif 30 detik.
+
 ### Persistensi session Baileys
 
 Session Baileys disimpan secara persisten pada bind mount Docker:

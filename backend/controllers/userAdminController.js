@@ -130,15 +130,24 @@ export async function resetPinRequest(req, res) {
   try {
     const defaultPin = String(process.env.DEFAULT_USER_PIN);
     const result = await resetPinFromRequest({ requestId, actorId: actor, defaultPin });
-    const notification = await sendWaDirectMessage({
+    // Kirim notifikasi WA secara asinkron (fire-and-forget) dengan mode interaktif
+    // agar tombol "Proses Reset PIN" tidak menunggu gateway WA. Ini bukan outbox
+    // persisten; kegagalan dicatat di log dan tidak memblokir respons reset PIN.
+    void sendWaDirectMessage({
       phone: result.no_hp,
-      text: buildPinResetConfirmationMessage(result.nama, defaultPin)
-    });
+      text: buildPinResetConfirmationMessage(result.nama, defaultPin),
+      interactive: true
+    })
+      .then((notification) => {
+        if (!notification?.success) {
+          console.warn('[WA PIN RESET][admin] notification not confirmed:', notification?.error || 'unknown error');
+        }
+      })
+      .catch((error) => console.warn('[WA PIN RESET][admin] notification failed:', error?.message || String(error)));
     return res.json({
       success: true,
       message: `PIN ${result.nama} berhasil di-reset ke default${actorName ? ` oleh ${actorName}` : ''}.`,
-      whatsapp_notification_sent: notification.success === true,
-      whatsapp_notification_error: notification.success === true ? null : notification.error || 'Notifikasi WhatsApp gagal dikirim'
+      whatsapp_notification_started: true
     });
   } catch (error) {
     const status = error.code === 'ALREADY_RESET' ? 409 : 400;
