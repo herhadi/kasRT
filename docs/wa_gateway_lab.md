@@ -148,7 +148,7 @@ Alternatif header lama juga diterima:
 curl -sS http://127.0.0.1:3010/health
 ```
 
-Endpoint `/health` mengembalikan liveness service sekaligus status session WhatsApp, misalnya `status: "connected"` dan `connected: true`. Workflow deploy VPS menunggu kedua field tersebut; HTTP 200 saja tidak dianggap cukup. Jika gateway hidup tetapi belum tertaut atau sedang menghubungkan ulang, endpoint tetap dapat diakses, tetapi workflow belum menyatakan deploy gateway siap.
+Endpoint `/health` mengembalikan liveness service sekaligus status session WhatsApp, misalnya `status: "connected"` dan `connected: true`. Workflow deploy VPS menunggu kedua field tersebut menggunakan shell check; runner VPS tidak perlu memasang Node.js di host. HTTP 200 saja tidak dianggap cukup. Jika gateway hidup tetapi belum tertaut atau sedang menghubungkan ulang, endpoint tetap dapat diakses, tetapi workflow belum menyatakan deploy gateway siap.
 
 WA Gateway tidak memakai Chromium, Puppeteer, atau Playwright. Gateway menggunakan Baileys melalui koneksi protokol WhatsApp/WebSocket. Nilai `browser: ['KasRT WA Lab', 'Chrome', '1.0']` di konfigurasi Baileys hanya metadata identitas perangkat yang dilaporkan ke WhatsApp, bukan proses browser yang dijalankan di container.
 
