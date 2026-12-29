@@ -459,3 +459,4 @@ Semua perubahan penting KasRT dicatat di file ini.
 - Reset PIN WhatsApp memakai mode interaktif yang mengurangi overhead simulasi mengetik/link-preview tanpa melewati rate limiter anti-ban.
 - Status reset admin diperjelas menjadi `whatsapp_notification_started`; sistem tidak lagi menyebut fire-and-forget sebagai antrean persisten. Timeout pengiriman interaktif dibatasi 30 detik.
 - Health check deployment tidak lagi bergantung pada binary Node.js di host runner; status JSON diverifikasi dengan shell.
+- Workflow VPS kini menyamakan checkout production ke `origin/main` sebelum menjalankan script deploy, sehingga script perbaikan selalu digunakan meskipun script lama gagal pada tahap awal.

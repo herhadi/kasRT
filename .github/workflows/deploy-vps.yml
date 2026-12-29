@@ -72,6 +72,11 @@ jobs:
           DEPLOY_LOG_DIR: ${{ env.KASRT_LOG_DIR }}
         run: |
           cd "$KASRT_DEPLOY_PATH"
+          # Sync the production checkout before executing the deploy script.
+          # This is required when the previous script cannot start far enough
+          # to perform its own fetch/reset (for example, a missing host binary).
+          git fetch origin "$DEPLOY_BRANCH"
+          git reset --hard "origin/$DEPLOY_BRANCH"
           KASRT_PROJECT_DIR="$KASRT_DEPLOY_PATH" bash ./infra/vps/deploy-backend.sh
 
       - name: Deploy WA Gateway container
